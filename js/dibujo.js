@@ -139,7 +139,7 @@ function selloEsc(x, y, t, sub, m, t0) {
             forma(R(0, 0, w, h, 10), { f: CF.selloFondo, s: CF.sello, sw: 3.5 });
             forma(R(5, 5, w - 10, h - 10, 7), { s: CF.sello, sw: 1.2 });
             TL(w / 2, m ? 31 : 38, t, { fs: caber(t, w - 24, { fs: m ? 19 : 23, w: 700 }), w: 700, a: 'middle', c: CF.sello, ls: 1.2 });
-            T(w / 2, m ? 53 : 63, sub, { fs: caber(sub, w - 22, { fs: m ? 13 : 15, w: 600 }), w: 600, a: 'middle', c: CF.sello });
+            T(w / 2, m ? 53 : 63, sub, { fs: caber(sub, w - 22, { fs: m ? 14 : 16.5, w: 600 }), w: 600, a: 'middle', c: CF.sello });
         });
     });
     chispaB(x - 4, y + 12, m ? 7 : 9); chispaB(x + w + 6, y + 6, m ? 6 : 7);
@@ -152,9 +152,9 @@ function anillo(x, y, r) {
 }
 // Rótulo gris de la escena (condiciones)
 function rotuloEsc(x, y, t, fs = 13.5) {
-    const w = anchoT(t, { fs, sys: true }) + 22;
-    forma(R(x, y, w, 26, 13), { f: '#0b2236', fo: 0.72 });
-    T(x + 11, y + 17.5, t, { fs, c: '#cfe3f3', sys: true });
+    const w = anchoT(t, { fs, sys: true }) + 22, h = fs + 14;
+    forma(R(x, y, w, h, h / 2), { f: '#0b2236', fo: 0.72 });
+    T(x + 11, y + h / 2 + fs * 0.36, t, { fs, c: '#cfe3f3', sys: true });
 }
 // Cronómetro de pizarra, de frente. En pausa, su pantalla lo dice.
 function cronometro(x, y, t, sc = 1, nota) {
@@ -167,7 +167,7 @@ function cronometro(x, y, t, sc = 1, nota) {
         forma(R(14, 12, 34, 4, 2), { f: '#fff', op: 0.12 });
         if (nota) {
             T(56, 31, t, { fs: 18, w: 700, a: 'middle', c: '#fff' });
-            T(56, 44, nota, { fs: caber(nota, 84, { fs: 10.5, w: 700, sys: true }), w: 700, a: 'middle', c: '#ffd84a', sys: true });
+            T(56, 45, nota, { fs: caber(nota, 92, { fs: 12, w: 700, sys: true }), w: 700, a: 'middle', c: '#ffd84a', sys: true });
         } else T(56, 37, t, { fs: 22, w: 700, a: 'middle', c: '#fff' });
     });
 }
@@ -214,7 +214,7 @@ function pelota(tipo, x, y, r, op = 1, rot = 0) {
 const pasoNumeros = (PX) => [5, 10, 20, 50, 100].find(p => p * PX >= 44) || 100;
 const pasoMarcas = (PX) => PX >= 5 ? 1 : PX >= 1.2 ? 5 : 10;
 // Cinta amarilla vertical (pegada a la esquina o al mástil): desde el suelo hasta hM metros
-function cintaV(x, yG, PX, hM, w = 15) {
+function cintaV(x, yG, PX, hM, w = 18) {
     const yT = yG - hM * PX;
     forma(R(x + 2, yT + 3, w, yG - yT, 0), { f: INK, op: 0.35 });
     forma(R(x, yT, w, yG - yT, 0), { f: 'g:cintaV', bb: [x, yT, w, yG - yT], s: INK, sw: 2 });
@@ -228,7 +228,7 @@ function cintaV(x, yG, PX, hM, w = 15) {
     forma(fina, { s: CF.papelTinta, sw: 1 }); forma(gruesa, { s: CF.papelTinta, sw: 1.6 });
     for (let m = pn; m < hM - 0.2; m += pn) {
         const yy = yG - m * PX;
-        grupo({ x: x + w / 2 - 1, y: yy - 3, rot: -90 }, () => T(0, 0, String(m), { fs: 10.5, w: 700, a: 'middle', c: CF.papelTinta, sys: true }));
+        grupo({ x: x + w / 2 - 1, y: yy - 3, rot: -90 }, () => T(0, 0, String(m), { fs: 12.5, w: 700, a: 'middle', c: CF.papelTinta, sys: true }));
     }
     // gancho de chapa arriba
     const g = `M${x - 2} ${yT - 1}H${x + w + 3}V${yT + 6}`;
@@ -236,7 +236,7 @@ function cintaV(x, yG, PX, hM, w = 15) {
     forma(g, { s: '#c9d6e1', sw: 2, lj: 'round' });
 }
 // Cinta horizontal en el bordillo: del gancho (x0, 0 m) hacia la derecha
-function cintaH(x0, x1, y, PX, h = 15) {
+function cintaH(x0, x1, y, PX, h = 18) {
     forma(R(x0 + 2, y + 3, x1 - x0, h, 0), { f: INK, op: 0.35 });
     forma(R(x0, y, x1 - x0, h, 0), { f: 'g:cinta', bb: [x0, y, x1 - x0, h], s: INK, sw: 2 });
     forma(`M${x0 + 2} ${y + 2.5}H${x1 - 2}`, { s: '#fff6c2', sw: 1.4, op: 0.8 });
@@ -247,7 +247,7 @@ function cintaH(x0, x1, y, PX, h = 15) {
         if (larga) gruesa += `M${xx} ${y + h}V${y + h - L}`; else fina += `M${xx} ${y + h}V${y + h - L}`;
     }
     forma(fina, { s: CF.papelTinta, sw: 1 }); forma(gruesa, { s: CF.papelTinta, sw: 1.6 });
-    for (let m = pn; x0 + m * PX < x1 - 16; m += pn) T(x0 + m * PX + 3, y + 9.5, String(m), { fs: 10.5, w: 700, c: CF.papelTinta, sys: true });
+    for (let m = pn; x0 + m * PX < x1 - 16; m += pn) T(x0 + m * PX + 3, y + 11.5, String(m), { fs: 12.5, w: 700, c: CF.papelTinta, sys: true });
     const g = `M${x0 + 1} ${y - 3}V${y + h + 3}`;
     forma(g, { s: INK, sw: 4.5, lc: 'round' });
     forma(g, { s: '#c9d6e1', sw: 2, lc: 'round' });
@@ -267,13 +267,13 @@ function mastil(xc, yT, yM, sujeto) {
     if (sujeto) forma(R(xc - 3, yT - 2, 21, 9, 2), { f: '#2f4558', s: INK, sw: 2 });
 }
 // Marca de la «sombra» sobre una cinta y su rótulo
-function marcaY(x, y, lab, arriba, der, fs = 13.5) {
+function marcaY(x, y, lab, arriba, der, fs = 15) {
     forma(`M${x} ${y}l-11 -7v14z`, { f: CF.Y, s: INK, sw: 2, lj: 'round' });
     if (!lab) return;
     const w = anchoT(lab, { fs, w: 600 }) / 2 + 9;
     if (der) chip(x + 30 + w, y - 16, lab, CF.Y, fs); else chip(x - 14 - w, y - (arriba ? 44 : 0), lab, CF.Y, fs);
 }
-function marcaX(x, y, lab, fs = 13.5) {
+function marcaX(x, y, lab, fs = 15) {
     forma(`M${x} ${y}l-7 11h14z`, { f: CF.X, s: INK, sw: 2, lj: 'round' });
     if (lab) chip(x, y + 24, lab, CF.X, fs);
 }
