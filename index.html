@@ -214,6 +214,10 @@
                     <label class="sr-only" for="slider-instante">Instante</label>
                     <input type="range" id="slider-instante" class="sr-only" min="0" max="1000" value="0" step="1">
                 </div>
+                <!-- Ampliar cada gráfica sobre la escena (y ✕ para volver; también Esc) -->
+                <button type="button" id="zoom-g1" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la gráfica de posición" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-g2" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la gráfica de velocidad" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-cerrar" class="boton-zoom boton-zoom-cerrar" aria-label="Volver a la escena" title="Volver a la escena (Esc)" hidden>✕</button>
                 <!-- Calcula y comprueba: la respuesta, dentro del panel de estado -->
                 <div id="calcula-caja" class="calcula-caja solo-calcula">
                     <label for="reto-input" id="reto-pregunta">Tu respuesta</label>

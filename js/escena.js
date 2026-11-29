@@ -27,6 +27,7 @@ const S = {
     V: null,                       // vista del mundo (escala y posiciones)
     graf: [],                      // zonas de las gráficas (para arrastrar el instante)
     arrastre: false,
+    zoom: null,                    // gráfica ampliada sobre la escena: 'g1' | 'g2' | null
 };
 
 // Objetos: nombre corto (leyendas) y con artículo (mensajes)
@@ -95,6 +96,7 @@ function colocarMandos() {
     else colocarSobreLienzo($('mandos'), { x: 24, y: M.y + 14, w: M.w - 48 }, CV_W, CV_H);
     colocarSobreLienzo($('instante'), m ? { x: G.x + 120, y: G.y + 12, w: G.w - 134 } : { x: G.x + 150, y: G.y + 12, w: G.w - 164 }, CV_W, CV_H);
     colocarSobreLienzo($('calcula-caja'), { x: P.x + 24, y: P.y + (m ? 176 : 182), w: P.w - 48 }, CV_W, CV_H);
+    colocarZoom();
 }
 function esParab() { return S.modo === 'parab' || (S.modo === 'calcula' && ['diana', 'angulos'].includes(S.calc.tipo)); }
 
@@ -551,26 +553,35 @@ function rango(lo, hi, n = 4) {
     const paso = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= bruto - 1e-9);
     return { y0: Math.floor(lo / paso + 1e-9) * paso, y1: Math.ceil(hi / paso - 1e-9) * paso, dy: paso };
 }
-function papel(x, y, w, h, titulo) {
+function papel(x, y, w, h, titulo, grande) {
     if (THEME.fun) forma(R(x + 4, y + 5, w, h, 16), { f: INK, op: 0.55 });
     forma(R(x, y, w, h, 16), { f: THEME.paper, s: THEME.fun ? INK : THEME.paperLine, sw: THEME.fun ? 2.5 : 1.5 });
-    T(x + 16, y + 22, titulo, { fs: caber(titulo, w - 150, { fs: 14, w: 700 }), w: 700, c: THEME.paperInk });
+    const fs = grande ? 18 : 14;
+    T(x + (grande ? 22 : 16), y + (grande ? 30 : 22), titulo, { fs: caber(titulo, w - (grande ? (w < 500 ? 175 : 260) : 190), { fs, w: 700 }), w: 700, c: THEME.paperInk });
 }
 // o = { tit, ud, t1, dt, y0, y1, dy, series: [{tr, fn, c, lab, w, disc}], leyenda }
-function grafica(x, y, w, h, o, tNow) {
-    const L = x + 46, Rr = x + w - 16, Tp = y + 46, B = y + h - 24;
+function grafica(x, y, w, h, o, tNow, gr = {}) {
+    const G = !!gr.grande, hueco = gr.hueco || 0;
+    const L = x + (G ? 62 : 46), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 58 : 46), B = y + h - (G ? 32 : 24);
     const X = (t) => L + t / o.t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
-    papel(x, y, w, h, o.tit);
+    papel(x, y, w, h, o.tit, G);
+    if (G) {   // ampliada: cuadrícula más fina, a medio paso
+        let fina = '';
+        for (let t = o.dt / 2; t <= o.t1 + 1e-9; t += o.dt) fina += `M${X(t)} ${Tp}V${B}`;
+        for (let v = o.y0 + o.dy / 2; v <= o.y1 + 1e-9; v += o.dy) fina += `M${L} ${Y(v)}H${Rr}`;
+        forma(fina, { s: THEME.paperGrid, sw: 1, op: 0.55 });
+    }
     let rej = '';
     for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) rej += `M${X(t)} ${Tp}V${B}`;
     for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.abs(v) > 1e-9) rej += `M${L} ${Y(v)}H${Rr}`;
     forma(rej, { s: THEME.paperGrid, sw: 1 });
     if (o.y0 < -1e-9 || Math.abs(o.y0) < 1e-9) forma(`M${L} ${Y(0)}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
     const dec = o.dt < 1 ? (o.dt < 0.5 ? 2 : 1) : 0, decY = o.dy < 1 ? (o.dy < 0.5 ? 2 : 1) : 0;
-    for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9) T(X(t), B + 15, i18n.num(+t.toFixed(2), Math.abs(t - Math.round(t)) < 1e-9 ? 0 : dec), { fs: 11.5, a: 'middle', c: THEME.paperInk, sys: true });
-    for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) T(L - 6, Y(v) + 4, n1(+v.toFixed(3), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : decY), { fs: 11, a: 'end', c: THEME.paperInk, sys: true });
-    T(Rr + 4, B + 15, 't (s)', { fs: 11.5, w: 700, a: 'end', c: THEME.paperInk, sys: true });
-    T(L + 4, Tp - 6, o.ud, { fs: 11.5, w: 600, c: THEME.paperInk, sys: true });
+    const fsE = G ? 14 : 11.5;
+    for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9) T(X(t), B + (G ? 20 : 15), i18n.num(+t.toFixed(2), Math.abs(t - Math.round(t)) < 1e-9 ? 0 : dec), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
+    for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) T(L - 7, Y(v) + (G ? 5 : 4), n1(+v.toFixed(3), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : decY), { fs: G ? 14 : 11, a: 'end', c: THEME.paperInk, sys: true });
+    T(Rr + 4, B + (G ? 20 : 15), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
+    T(L + 4, Tp - (G ? 9 : 6), o.ud, { fs: fsE, w: 600, c: THEME.paperInk, sys: true });
     recortar(R(L - 6, Tp - 8, Rr - L + 12, B - Tp + 16, 0), () => {
         o.series.forEach(se => {
             const tr = se.tr; if (!tr || !tr.valido) return;
@@ -582,23 +593,51 @@ function grafica(x, y, w, h, o, tNow) {
             const p = new Path2D(d);
             if (!se.disc) forma(p, { s: INK, sw: 6, lj: 'round', op: 0.3 });
             forma(p, { s: se.c, sw: se.w || 3.6, lj: 'round', lc: 'round', dash: se.disc ? [7, 6] : null });
-            forma(E(X(t1), Y(se.fn(e)), 5.5, 5.5), { f: se.c, s: INK, sw: 2 });
-            if (!o.leyenda) T(X(t1) + 9, Y(se.fn(e)) + 4, se.lab, { fs: 14, w: 700, c: se.c });
+            forma(E(X(t1), Y(se.fn(e)), G ? 7 : 5.5, G ? 7 : 5.5), { f: se.c, s: INK, sw: 2 });
+            if (!o.leyenda && !G) T(X(t1) + 9, Y(se.fn(e)) + 4, se.lab, { fs: 14, w: 700, c: se.c });
         });
     });
     if (o.leyenda) {
-        let lx = Rr;
+        const fsL = G ? 15 : 13, yl = y + (G ? 24 : 17);
+        let lx = Rr - hueco;
         o.series.slice().reverse().forEach(se => {
-            const ww = anchoT(se.lab, { fs: 13, w: 700, sys: true }) + 30; lx -= ww;
-            forma(`M${lx} ${y + 17}h18`, { s: se.c, sw: se.disc ? 2.4 : 4, dash: se.disc ? [5, 4] : null });
-            T(lx + 22, y + 21.5, se.lab, { fs: 13, w: 700, c: se.c, sys: true });
+            const ww = anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30; lx -= ww;
+            forma(`M${lx} ${yl}h18`, { s: se.c, sw: se.disc ? 2.4 : 4, dash: se.disc ? [5, 4] : null });
+            T(lx + 22, yl + fsL * 0.35, se.lab, { fs: fsL, w: 700, c: se.c, sys: true });
         });
     }
     // línea del instante (se arrastra): en el color de lo que se toca
     const xc = X(Math.min(tNow, o.t1));
     forma(`M${xc} ${Tp - 4}V${B}`, { s: THEME.cursor, sw: 2.6 });
     grupo({ x: 1.6 }, () => forma(`M${xc} ${Tp - 4}V${B}`, { s: INK, sw: 1, op: 0.4 }));
+    if (G && !S.ocultar) lecturaGrafica(o, tNow, { L, Rr, Tp, B, X, Y, xc });
     S.graf.push({ L, Rr, Tp: Tp - 10, B: B + 6, t1: o.t1 });
+}
+// Gráfica ampliada: el valor exacto junto a cada punto y el instante sobre la línea
+function lecturaGrafica(o, tNow, g) {
+    const fs = 14;
+    const tTxt = 't = ' + fx(Math.min(tNow, o.t1), 2) + ' s';
+    const wt = anchoT(tTxt, { fs, w: 600 }) + 18;
+    etiquetaPapel(Math.max(g.L + wt / 2, Math.min(g.Rr - wt / 2, g.xc)), g.Tp + 14, tTxt, THEME.cursor, fs);
+    const marcas = [];
+    o.series.forEach(se => {
+        const tr = se.tr; if (!tr || !tr.valido) return;
+        const t1 = Math.min(tNow, tr.tf), e = tr.estadoEn(t1), v = se.fn(e);
+        const txt = (se.lab.length <= 2 ? se.lab + ' = ' : se.lab + ': ') + n1(Math.abs(v) < 0.05 ? 0 : v) + ' ' + o.u;
+        const w = anchoT(txt, { fs, w: 600 }) + 18;
+        const px = g.X(t1), py = g.Y(v);
+        const der = px + 14 + w <= g.Rr;
+        marcas.push({ txt, w, x: der ? px + 14 + w / 2 : px - 14 - w / 2, y: py, c: se.c });
+    });
+    marcas.sort((a, b) => a.y - b.y);   // que no se monten
+    for (let i = 1; i < marcas.length; i++) if (marcas[i].y - marcas[i - 1].y < fs + 14) marcas[i].y = marcas[i - 1].y + fs + 14;
+    marcas.forEach(m => { m.y = Math.max(g.Tp + 40, Math.min(g.B - 12, m.y)); etiquetaPapel(m.x, m.y, m.txt, m.c, fs); });
+}
+// Etiqueta sobre el papel de la gráfica: fondo del papel, borde y texto del color de la serie
+function etiquetaPapel(x, y, lab, col, fs) {
+    const w = anchoT(lab, { fs, w: 700, sys: true }) + 18, h = fs + 10;
+    forma(R(x - w / 2, y - h / 2, w, h, h / 2), { f: THEME.paper, s: col, sw: 2 });
+    T(x, y + fs * 0.36, lab, { fs, w: 700, a: 'middle', c: col, sys: true });
 }
 function seriesGraficas() {
     const main = S.trays.main, otro = S.trays.otro, parab = esParab();
@@ -620,6 +659,7 @@ function seriesGraficas() {
     };
 }
 function ejesGraficas(g) {
+    g.g1.u = 'm'; g.g2.u = 'm/s';
     const trs = [S.trays.main, S.trays.otro].filter(t => t && t.valido);
     let tMax = Math.max(1, ...trs.map(t => t.tf));
     if (S.ocultar) tMax *= 1.3;
@@ -653,9 +693,54 @@ function dibujarGraficas() {
         });
         return;
     }
-    const tNow = S.trays.main.valido ? S.t : 0;
-    grafica(px, y0, gw, gh, g.g1, tNow);
-    grafica(px, y0 + gh + 12, gw, gh, g.g2, tNow);
+    const tNow = S.trays.main.valido ? S.t : 0, hueco = 34;
+    if (m && S.zoom) {   // móvil: la ampliada ocupa el sitio de las dos
+        grafica(px, y0, gw, gh * 2 + 12, g[S.zoom], tNow, { grande: true, hueco });
+        return;
+    }
+    grafica(px, y0, gw, gh, g.g1, tNow, { hueco });
+    grafica(px, y0 + gh + 12, gw, gh, g.g2, tNow, { hueco });
+    if (S.zoom) {        // escritorio: la ampliada, sobre el mundo de la escena (los mandos siguen a mano)
+        const Z = zonaZoom(), Wm = LAY.mundo.w, Hm = LAY.mundo.h;
+        forma(`M0 ${Hm}V24Q0 0 24 0H${Wm - 24}Q${Wm} 0 ${Wm} 24V${Hm}Z`, { f: THEME.panelBg });
+        grafica(Z.x, Z.y, Z.w, Z.h, g[S.zoom], tNow, { grande: true, hueco: 44 });
+    }
+}
+// Dónde va la gráfica ampliada y dónde los botones ⤢
+function zonaZoom() {
+    const G = LAY.graf, m = LAY.movil;
+    if (m) { const px = G.x + 12, gw = G.w - 24, y0 = G.y + 60, gh = (G.h - 74) / 2 - 6; return { x: px, y: y0, w: gw, h: gh * 2 + 12 }; }
+    return { x: 18, y: 18, w: LAY.mundo.w - 36, h: LAY.mundo.h - 36 };
+}
+function huecosGraficas() {
+    const G = LAY.graf, m = LAY.movil;
+    const px = G.x + (m ? 12 : 22), gw = G.w - (m ? 24 : 44), y0 = G.y + 60, gh = (G.h - 74) / 2 - 6;
+    return { g1: { x: px + gw - 34, y: y0 + 6 }, g2: { x: px + gw - 34, y: y0 + gh + 12 + 6 } };
+}
+function colocarZoom() {
+    if (!LAY) return;
+    const h = huecosGraficas(), m = LAY.movil, sin = S.modo === 'calcula' && S.calc.x === null;
+    if (sin) S.zoom = null;
+    ['g1', 'g2'].forEach(k => {
+        const b = $('zoom-' + k); if (!b) return;
+        const pos = m && S.zoom === k ? h.g1 : h[k];
+        colocarSobreLienzo(b, { x: pos.x, y: pos.y, w: 28 }, CV_W, CV_H);
+        b.hidden = sin || (m && S.zoom && S.zoom !== k);
+        b.setAttribute('aria-pressed', String(S.zoom === k));
+        b.textContent = S.zoom === k && m ? '✕' : '⤢';
+    });
+    const c = $('zoom-cerrar');
+    if (c) {
+        const Z = zonaZoom();
+        colocarSobreLienzo(c, { x: Z.x + Z.w - 40, y: Z.y + 8, w: 32 }, CV_W, CV_H);
+        c.hidden = m || !S.zoom;
+    }
+}
+function ampliar(k) {
+    S.zoom = S.zoom === k ? null : k;
+    colocarZoom();
+    const nom = k === 'g1' ? seriesGraficas().g1.tit : seriesGraficas().g2.tit;
+    anunciar({ tag: 'zoom-' + S.zoom + '-' + Date.now(), txt: S.zoom ? i18n.t('{g}, ampliada. Esc para volver.', { g: nom }) : i18n.t('Gráfica de nuevo en su sitio.') });
 }
 
 // ═════════ TIEMPO ═════════
@@ -769,6 +854,7 @@ function recalcular() {
     }
     S.fantasmaHecho = false;
     calcularVista();
+    colocarZoom();
     reiniciar();
     actualizarEcuaciones();
 }
@@ -1063,6 +1149,10 @@ function iniciarEventos(cv) {
     $('calc-nuevo').addEventListener('click', () => nuevoCalculo(S.calc.tipo));
     $('reto-lanzar').addEventListener('click', comprobarCalculo);
     $('reto-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); comprobarCalculo(); } });
+    // gráficas ampliables
+    ['g1', 'g2'].forEach(k => $('zoom-' + k).addEventListener('click', () => ampliar(k)));
+    $('zoom-cerrar').addEventListener('click', () => { if (S.zoom) ampliar(S.zoom); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.zoom && !document.querySelector('.panel-flotante:not([hidden]), .panel-retos:not([hidden])')) ampliar(S.zoom); });
     // paneles
     iniciarPopover('btn-ayuda', 'panel-ayuda');
     iniciarPopover('btn-ecuaciones', 'panel-ecuaciones');
