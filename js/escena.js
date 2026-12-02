@@ -562,7 +562,7 @@ function papel(x, y, w, h, titulo, grande, reserva) {
 // o = { tit, ud, t1, dt, y0, y1, dy, series: [{tr, fn, c, lab, w, disc}], leyenda }
 function grafica(x, y, w, h, o, tNow, gr = {}) {
     const G = !!gr.grande, hueco = gr.hueco || 0;
-    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 48), B = y + h - (G ? 34 : 26);
+    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53), B = y + h - (G ? 34 : 26);
     const X = (t) => L + t / o.t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
     const fsL = G ? 16 : 14.5;
     const anchoLeyenda = o.leyenda ? o.series.reduce((a, se) => a + anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30, 0) : 0;
@@ -584,7 +584,7 @@ function grafica(x, y, w, h, o, tNow, gr = {}) {
     const saltoY = (B - Tp) / Math.round((o.y1 - o.y0) / o.dy) < (G ? 26 : 22) ? 2 : 1;
     for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.round(v / o.dy) % saltoY === 0) T(L - 7, Y(v) + (G ? 5 : 4), n1(+v.toFixed(3), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : decY), { fs: G ? 15 : 13, a: 'end', c: THEME.paperInk, sys: true });
     T(Rr + 4, B + (G ? 21 : 17), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
-    T(L + 4, Tp - (G ? 9 : 6), o.ud, { fs: fsE, w: 600, c: THEME.paperInk, sys: true });
+    T(L + 4, Tp - (G ? 9 : 5), o.ud, { fs: fsE, w: 600, c: THEME.paperInk, sys: true });
     recortar(R(L - 6, Tp - 8, Rr - L + 12, B - Tp + 16, 0), () => {
         o.series.forEach(se => {
             const tr = se.tr; if (!tr || !tr.valido) return;
