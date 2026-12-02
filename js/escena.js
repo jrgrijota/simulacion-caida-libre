@@ -32,12 +32,12 @@ const S = {
 
 // Objetos: nombre corto (leyendas) y con artículo (mensajes)
 const OBJ_TXT = {
-    acero:      { corto: 'bola', art: 'la bola de acero' },
-    baloncesto: { corto: 'balón', art: 'el balón' },
-    tenis:      { corto: 'tenis', art: 'la pelota de tenis' },
-    pingpong:   { corto: 'ping-pong', art: 'la pelota de ping-pong' },
-    papel:      { corto: 'papel', art: 'la bola de papel' },
-    pluma:      { corto: 'pluma', art: 'la pluma' },
+    acero:      { get corto() { return i18n.t('bola'); },      get art() { return i18n.t('la bola de acero'); } },
+    baloncesto: { get corto() { return i18n.t('balón'); },     get art() { return i18n.t('el balón'); } },
+    tenis:      { get corto() { return i18n.t('tenis'); },     get art() { return i18n.t('la pelota de tenis'); } },
+    pingpong:   { get corto() { return i18n.t('ping-pong'); }, get art() { return i18n.t('la pelota de ping-pong'); } },
+    papel:      { get corto() { return i18n.t('papel'); },     get art() { return i18n.t('la bola de papel'); } },
+    pluma:      { get corto() { return i18n.t('pluma'); },     get art() { return i18n.t('la pluma'); } },
 };
 const R_OBJ = { acero: 8.5, baloncesto: 12, tenis: 9, pingpong: 7.5, papel: 9, pluma: 12 };
 const LUGAR_COL = { tierra: '#3fa7e0', luna: '#c9ced4', marte: '#e0703c', jupiter: '#d9b27a' };
@@ -178,7 +178,7 @@ function pintarFondo() {
     if (V.cintaH) { cintaH(X0, W - (m ? 30 : 36), yG + 6, PX); carcasa(W - (m ? 20 : 26), yG + 14, m ? 12 : 15); }
     if (V.persona != null) {
         persona(Xw(V.persona), yG, 1.7 * PX);
-        T(Xw(V.persona) + 1.7 * PX * 0.24 + 8, yG - 1.7 * PX + 8, '1,7 m', { fs: 14, w: 600, c: '#e8f2fa', sys: true });
+        T(Xw(V.persona) + 1.7 * PX * 0.24 + 8, yG - 1.7 * PX + 8, i18n.num(1.7, 1) + ' m', { fs: 14, w: 600, c: '#e8f2fa', sys: true });
     }
     if (V.calc && S.calc.r && S.calc.r.D) diana(Xw(S.calc.r.D), yG, PX);
 }
@@ -339,7 +339,7 @@ function datosSello() {
     const q = (s) => S.ocultar ? '?' : s;
     const o = S.trays.otro, sol = S.trays.soltada;
     if (o && o.valido) {
-        if (Math.abs(o.tf - m.tf) < 0.005) return { t: i18n.t('¡A LA VEZ!'), sub: `${OBJ_TXT[S.obj].corto} ${i18n.t('y')} ${OBJ_TXT[S.obj2].corto}: ${q(fx(m.tf, 2) + ' s')}` };
+        if (Math.abs(o.tf - m.tf) < 0.005) return { t: i18n.t('¡A LA VEZ!'), sub: i18n.t('{a} y {b}: {t}', { a: OBJ_TXT[S.obj].corto, b: OBJ_TXT[S.obj2].corto, t: q(fx(m.tf, 2) + ' s') }) };
         const [a, ta] = m.tf < o.tf ? [S.obj, m.tf] : [S.obj2, o.tf];
         return { t: i18n.t('¡AL SUELO!'), sub: i18n.t('llega antes: {o}, {t}', { o: OBJ_TXT[a].corto, t: q(fx(ta, 2) + ' s') }) };
     }

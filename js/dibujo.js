@@ -83,7 +83,7 @@ function TL(x, y, s, o) {
 }
 function caber(s, w, o) { let fs = o.fs; while (fs > 9 && anchoT(s, Object.assign({}, o, { fs })) > w) fs -= 0.5; return fs; }
 function partir(txt, w, o) {
-    const pal = pegarUnidades(txt).split(/\s+/), out = []; let l = '';
+    const pal = pegarUnidades(txt).split(/[ \t\n]+/), out = []; let l = '';
     for (const p of pal) { const pr = l ? l + ' ' + p : p; if (l && anchoT(pr, o) > w) { out.push(l); l = p; } else l = pr; }
     if (l) out.push(l);
     return out;
