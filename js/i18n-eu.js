@@ -411,4 +411,14 @@ window.I18N_EU = {
     "Escena de lanzamientos: un edificio con dos cintas métricas, la pelota con su estela cada cierto tiempo, sus vectores velocidad y aceleración y, a la derecha, el panel de estado y las gráficas. Los cambios importantes se leen en voz alta.": "Jaurtiketen eszena: bi metro-zinta dituen eraikin bat, pilota bere arrastoarekin denbora-tarte jakinetara, haren abiadura- eta azelerazio-bektoreak eta, eskuinean, egoera-panela eta grafikoak. Aldaketa garrantzitsuak ozen irakurtzen dira.",
     "El aire solo se tiene en cuenta en la Tierra.": "Airea Lurrean soilik hartzen da kontuan.",
     "en la Tierra y sin aire": "Lurrean eta airerik gabe",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Klaserako esteka",
+    "Copia un enlace que abre la simulación tal como está ahora": "Simulazioa orain dagoen bezala irekitzen duen esteka kopiatzen du",
+    "el modo «Calcula y comprueba»": "«Kalkulatu eta egiaztatu» modua",
+    "un tiro parabólico": "tiro parabolikoa",
+    "una caída o un tiro vertical": "erorketa edo tiro bertikala",
+    "desde {h} m con g = {g} m/s²": "{h} m-tik, g = {g} m/s² dela",
+    "Flechas en «Instante»: mover el instante de la gráfica (también − y +)": "Geziak «Unea» atalean: grafikoko unea mugitu (baita − eta + ere)",
+    // Transporte, enlace y teclado (v1.3)
+    "Lanzar, o volver a lanzar desde el principio": "Jaurti, edo hasieratik berriro jaurti",
 };

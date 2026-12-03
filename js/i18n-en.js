@@ -411,4 +411,14 @@ window.I18N_EN = {
     "Escena de lanzamientos: un edificio con dos cintas métricas, la pelota con su estela cada cierto tiempo, sus vectores velocidad y aceleración y, a la derecha, el panel de estado y las gráficas. Los cambios importantes se leen en voz alta.": "Launch scene: a building with two measuring tapes, the ball with its trail at regular time intervals, its velocity and acceleration vectors and, on the right, the status panel and the graphs. Important changes are read aloud.",
     "El aire solo se tiene en cuenta en la Tierra.": "Air is only taken into account on Earth.",
     "en la Tierra y sin aire": "on Earth and without air",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Class link",
+    "Copia un enlace que abre la simulación tal como está ahora": "Copies a link that opens the simulation just as it is now",
+    "el modo «Calcula y comprueba»": "the “Calculate and check” mode",
+    "un tiro parabólico": "a projectile launch",
+    "una caída o un tiro vertical": "a fall or a vertical throw",
+    "desde {h} m con g = {g} m/s²": "from {h} m with g = {g} m/s²",
+    "Flechas en «Instante»: mover el instante de la gráfica (también − y +)": "Arrow keys on “Instant”: move the instant on the graph (also − and +)",
+    // Transporte, enlace y teclado (v1.3)
+    "Lanzar, o volver a lanzar desde el principio": "Launch, or launch again from the start",
 };
