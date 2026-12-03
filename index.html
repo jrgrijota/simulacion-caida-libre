@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caída Libre y Tiro Parabólico — Simulación Interactiva</title>
+    <title>Caída libre y tiro parabólico — Simulación interactiva</title>
     <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
-    <meta name="description" content="Lanza objetos en caída libre, en tiro vertical, horizontal y oblicuo, con estela estroboscópica y vectores velocidad y aceleración, y quita o pon el aire para ver qué cambia.">
+    <meta name="description" content="Deja caer y lanza objetos desde un edificio en la Tierra, la Luna, Marte o Júpiter: caída libre, tiro vertical, horizontal y oblicuo, con estela, vectores, gráficas siempre a la vista y problemas para calcular y comprobar.">
     <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/caida-libre/">
     <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'caida-libre/';})();</script>
     <script src="js/i18n-en.js"></script>
@@ -15,331 +15,40 @@
     <script src="js/i18n.js"></script>
     <script src="js/vendor/p5.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="js/estadisticas.js" data-sim="sim-caida-libre"></script>
+    <!-- Sello simulaciencia.es: en escritorio, js/escena.js lo gira en vertical en el margen izquierdo de la escena; en móvil queda abajo -->
     <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="bl"></script>
 </head>
-<body class="mode-vertical">
-    <div class="app-container">
+<body class="modo-vertical">
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-caida-libre-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
 
-        <!-- ── PANEL DE CONTROL ──────────────────────────────────── -->
-        <aside class="control-panel">
-
-            <header>
-                <div class="header-top">
-                    <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <!-- Suelo y plataforma -->
-                        <rect x="2" y="37" width="38" height="2.4" rx="1.2" fill="#585858"/>
-                        <rect x="3" y="20" width="7" height="17" rx="1.2" fill="#22303c" stroke="#4a5868" stroke-width="1.2"/>
-                        <!-- Estela estroboscópica (parábola) -->
-                        <circle cx="13" cy="17.2" r="1.5" fill="#00c8ff" opacity="0.45"/>
-                        <circle cx="18" cy="13.6" r="1.5" fill="#00c8ff" opacity="0.55"/>
-                        <circle cx="23" cy="12.4" r="1.5" fill="#00c8ff" opacity="0.65"/>
-                        <circle cx="28" cy="13.6" r="1.5" fill="#00c8ff" opacity="0.75"/>
-                        <circle cx="33" cy="17.2" r="1.5" fill="#00c8ff" opacity="0.85"/>
-                        <!-- Objeto -->
-                        <circle cx="37" cy="23.2" r="3.4" fill="#00c8ff"/>
-                        <!-- Aceleración: siempre hacia abajo -->
-                        <path d="M37 27.5 L37 33" stroke="#ff9a4a" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M34.8 31.2 L37 34.6 L39.2 31.2" fill="none" stroke="#ff9a4a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <h1>Caída Libre y Tiro Parabólico</h1>
-                </div>
-                <p class="subtitle">Caída libre · Tiro vertical · Tiro parabólico</p>
-                <details class="header-details">
-                    <summary>¿Qué tienen en común?</summary>
-                    <div class="header-details-body">
-                        <p class="section-note" data-i18n="intro">
-                            Todo lo que se lanza cerca del suelo, sin aire, se mueve con la <strong>misma aceleración</strong>:
-                            la de la gravedad, <i>g</i>, siempre hacia abajo. La caída libre, el tiro vertical y el tiro
-                            parabólico son el mismo movimiento: solo cambian la altura y la velocidad con que empiezan.
-                        </p>
-                        <div class="quick-rule">
-                            <span class="qr-x" data-i18n="qr-x">En horizontal → velocidad constante (MRU)</span>
-                            <span class="qr-y" data-i18n="qr-y">En vertical → aceleración <i>g</i> hacia abajo (MRUA)</span>
-                        </div>
-                    </div>
-                </details>
-            </header>
-
-            <hr class="divider">
-
-            <!-- SELECTOR DE MODO -->
-            <div class="mode-switch mode-switch-3" role="tablist">
-                <button id="mode-vertical" type="button" class="mode-btn active" role="tab" aria-selected="true">
-                    Vertical
-                    <span class="mode-sub">caída libre y tiro vertical</span>
-                </button>
-                <button id="mode-parab" type="button" class="mode-btn" role="tab" aria-selected="false">
-                    Parabólico
-                    <span class="mode-sub">tiro horizontal y oblicuo</span>
-                </button>
-                <button id="mode-reto" type="button" class="mode-btn" role="tab" aria-selected="false">
-                    Reto
-                    <span class="mode-sub">calcula y acierta</span>
-                </button>
-            </div>
-
-            <hr class="divider">
-
-            <!-- ═══ LANZAMIENTO: MODO VERTICAL ═══ -->
-            <section class="control-group only-vertical">
-                <h2>Lanzamiento</h2>
-                <div class="preset-grid preset-grid-3" id="ejemplos-vertical">
-                    <button type="button" class="preset-btn" data-h="45" data-v="0">Caída libre<small>45 m · 0 m/s</small></button>
-                    <button type="button" class="preset-btn" data-h="0" data-v="20">Lanzar hacia arriba<small>0 m · 20 m/s ↑</small></button>
-                    <button type="button" class="preset-btn" data-h="30" data-v="-10">Lanzar hacia abajo<small>30 m · 10 m/s ↓</small></button>
-                </div>
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-h-vert">Altura inicial <span class="label-hint">(h₀)</span></label>
-                        <span id="val-h-vert" class="value-badge">45 m</span>
-                    </div>
-                    <input type="range" id="slider-h-vert" min="0" max="100" value="45" step="1">
-                    <div class="slider-bounds"><span>0 m</span><span>100 m</span></div>
-                </div>
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-v-vert">Velocidad inicial <span class="label-hint">(v₀)</span></label>
-                        <span id="val-v-vert" class="value-badge">0 m/s · soltar</span>
-                    </div>
-                    <input type="range" id="slider-v-vert" class="center-slider" min="-30" max="30" value="0" step="0.5">
-                    <div class="slider-bounds three"><span>↓ 30 m/s</span><span>soltar</span><span>30 m/s ↑</span></div>
-                </div>
-            </section>
-
-            <!-- ═══ LANZAMIENTO: MODO PARABÓLICO ═══ -->
-            <section class="control-group only-parab">
-                <h2>Lanzamiento</h2>
-                <div class="preset-grid preset-grid-3" id="ejemplos-parab">
-                    <button type="button" class="preset-btn" data-h="20" data-v="10" data-a="0">Tiro horizontal<small>20 m · 10 m/s · 0°</small></button>
-                    <button type="button" class="preset-btn" data-h="0" data-v="20" data-a="45">Desde el suelo<small>0 m · 20 m/s · 45°</small></button>
-                    <button type="button" class="preset-btn" data-h="20" data-v="15" data-a="30">Desde una azotea<small>20 m · 15 m/s · 30°</small></button>
-                </div>
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-h-parab">Altura inicial <span class="label-hint">(h₀)</span></label>
-                        <span id="val-h-parab" class="value-badge">20 m</span>
-                    </div>
-                    <input type="range" id="slider-h-parab" min="0" max="50" value="20" step="1">
-                    <div class="slider-bounds"><span>0 m</span><span>50 m</span></div>
-                </div>
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-v-parab">Rapidez inicial <span class="label-hint">(v₀)</span></label>
-                        <span id="val-v-parab" class="value-badge">15 m/s</span>
-                    </div>
-                    <input type="range" id="slider-v-parab" min="0" max="30" value="15" step="0.5">
-                    <div class="slider-bounds"><span>0 m/s</span><span>30 m/s</span></div>
-                </div>
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-a-parab">Ángulo de lanzamiento <span class="label-hint">(α, sobre la horizontal)</span></label>
-                        <span id="val-a-parab" class="value-badge">30°</span>
-                    </div>
-                    <input type="range" id="slider-a-parab" min="-30" max="90" value="30" step="1">
-                    <div class="slider-bounds"><span>−30° (hacia abajo)</span><span>90° (vertical)</span></div>
-                </div>
-            </section>
-
-            <!-- ═══ RETO ═══ -->
-            <section class="control-group only-reto">
-                <h2>Elige un reto</h2>
-                <div class="preset-grid" id="retos" role="radiogroup" aria-label="Tipo de reto">
-                    <button type="button" class="preset-btn" data-reto="balcon" role="radio" aria-checked="false">Hasta el balcón<small>tiro vertical · 4.º ESO</small></button>
-                    <button type="button" class="preset-btn" data-reto="tarda" role="radio" aria-checked="false">¿Cuánto tarda?<small>caída libre · 4.º ESO</small></button>
-                    <button type="button" class="preset-btn" data-reto="diana" role="radio" aria-checked="false">A la diana<small>tiro horizontal · Bach.</small></button>
-                    <button type="button" class="preset-btn" data-reto="angulos" role="radio" aria-checked="false">Dos ángulos<small>tiro oblicuo · Bach.</small></button>
-                </div>
-                <div class="card reto-card">
-                    <h3>Enunciado</h3>
-                    <p id="reto-enunciado" class="reto-texto"></p>
-                    <p class="field-hint" data-i18n="reto-nota">En la Tierra (<i>g</i> = 9,8 m/s²) y sin aire. Calcula en tu cuaderno y escribe el resultado.</p>
-                    <div class="reto-respuesta">
-                        <label for="reto-input" id="reto-pregunta">Tu respuesta</label>
-                        <div class="reto-fila">
-                            <input type="text" id="reto-input" inputmode="decimal" autocomplete="off" class="reto-input">
-                            <span id="reto-unidad" class="reto-unidad">m/s</span>
-                            <button type="button" id="reto-lanzar" class="action-btn">Comprobar</button>
-                        </div>
-                    </div>
-                    <p id="reto-feedback" class="reto-feedback" aria-live="polite"></p>
-                    <p id="reto-pista" class="reto-pista"></p>
-                    <button type="button" id="reto-nuevo" class="action-btn secondary">Nuevo reto</button>
-                </div>
-            </section>
-
-            <hr class="divider no-reto">
-
-            <!-- ═══ QUÉ SE LANZA Y DÓNDE ═══ -->
-            <section class="control-group no-reto">
-                <h2>Qué se lanza y dónde</h2>
-                <div class="input-wrapper">
-                    <label for="select-objeto">Objeto</label>
-                    <select id="select-objeto" class="custom-select"></select>
-                </div>
-                <div class="input-wrapper">
-                    <label for="select-lugar">Lugar</label>
-                    <select id="select-lugar" class="custom-select"></select>
-                </div>
-                <label class="check-row" for="check-aire">
-                    <input type="checkbox" id="check-aire">
-                    <span>Con aire</span>
-                </label>
-                <p id="aire-hint" class="field-hint">Con aire: el rozamiento frena a cada objeto de forma distinta.</p>
-                <label class="check-row only-vertical" for="check-comparar">
-                    <input type="checkbox" id="check-comparar">
-                    <span>Comparar con otro objeto <span class="label-hint">(se sueltan a la vez)</span></span>
-                </label>
-                <div class="input-wrapper only-vertical" id="wrap-objeto2" hidden>
-                    <label for="select-objeto2">Otro objeto</label>
-                    <select id="select-objeto2" class="custom-select"></select>
-                </div>
-                <label class="check-row only-parab" for="check-soltar">
-                    <input type="checkbox" id="check-soltar">
-                    <span>Soltar otra bola a la vez <span class="label-hint">(desde la misma altura)</span></span>
-                </label>
-                <label class="check-row only-parab" for="check-conservar">
-                    <input type="checkbox" id="check-conservar">
-                    <span>Conservar trayectorias anteriores <span class="label-hint">(hasta 5)</span></span>
-                </label>
-            </section>
-
-            <hr class="divider">
-
-            <!-- MÉTRICAS -->
-            <details class="custom-details" open>
-                <summary>Datos del movimiento</summary>
-                <div class="details-content metrics-content">
-                    <p class="metrics-caption">En este instante</p>
-                    <div class="metrics-grid">
-                        <div class="card card-data">
-                            <h3>Tiempo</h3>
-                            <div class="metric"><span id="m-t">0,00</span> <small>s</small></div>
-                        </div>
-                        <div class="card card-data only-parab-reto">
-                            <h3>Posición x</h3>
-                            <div class="metric"><span id="m-x">0,0</span> <small>m</small></div>
-                        </div>
-                        <div class="card card-data">
-                            <h3>Altura y</h3>
-                            <div class="metric"><span id="m-y">0,0</span> <small>m</small></div>
-                        </div>
-                        <div class="card card-data only-parab-reto">
-                            <h3>Velocidad vₓ</h3>
-                            <div class="metric"><span id="m-vx">0,0</span> <small>m/s</small></div>
-                        </div>
-                        <div class="card card-data">
-                            <h3><span id="h-vy">Velocidad vᵧ</span> <span id="m-vy-dir" class="dir"></span></h3>
-                            <div class="metric"><span id="m-vy">0,0</span> <small>m/s</small></div>
-                        </div>
-                        <div class="card card-data only-parab-reto">
-                            <h3>Rapidez |v|</h3>
-                            <div class="metric"><span id="m-v">0,0</span> <small>m/s</small></div>
-                        </div>
-                    </div>
-                    <div class="card card-estado no-reto" id="card-resultados">
-                        <h3>Resultados del lanzamiento</h3>
-                        <dl class="resultados">
-                            <div><dt>Tiempo de vuelo</dt><dd><span id="r-t">—</span></dd></div>
-                            <div><dt>Altura máxima</dt><dd><span id="r-h">—</span></dd></div>
-                            <div class="only-parab"><dt>Alcance</dt><dd><span id="r-x">—</span></dd></div>
-                            <div><dt>Velocidad al llegar</dt><dd><span id="r-v">—</span></dd></div>
-                        </dl>
-                        <p id="r-otro" class="resultado-otro" hidden></p>
-                    </div>
-                </div>
-            </details>
-
-            <!-- QUÉ SE VE -->
-            <section class="control-group">
-                <h2>Qué se ve</h2>
-                <label class="check-row" for="check-vectores">
-                    <input type="checkbox" id="check-vectores" checked>
-                    <span>Vectores velocidad y aceleración</span>
-                </label>
-                <label class="check-row only-parab-reto" for="check-proyecciones">
-                    <input type="checkbox" id="check-proyecciones">
-                    <span>Proyecciones sobre los ejes <span class="label-hint">(dos «sombras»)</span></span>
-                </label>
-                <div class="input-wrapper">
-                    <span class="seg-label" id="lbl-estela">Estela: un punto cada</span>
-                    <div class="seg-control" role="radiogroup" aria-labelledby="lbl-estela">
-                        <button type="button" class="seg-btn" data-estela="0.1" role="radio" aria-checked="false">0,1 s</button>
-                        <button type="button" class="seg-btn active" data-estela="0.2" role="radio" aria-checked="true">0,2 s</button>
-                        <button type="button" class="seg-btn" data-estela="0.5" role="radio" aria-checked="false">0,5 s</button>
-                    </div>
-                </div>
-                <label class="check-row" for="check-pausa-cima">
-                    <input type="checkbox" id="check-pausa-cima">
-                    <span>Pausar en la altura máxima</span>
-                </label>
-                <label class="check-row no-reto" for="check-ocultar">
-                    <input type="checkbox" id="check-ocultar">
-                    <span>Ocultar resultados <span class="label-hint">(para calcularlos antes)</span></span>
-                </label>
-            </section>
-
-            <hr class="divider no-reto">
-
-            <!-- ECUACIONES -->
-            <details class="custom-details no-reto">
-                <summary>Ecuaciones del movimiento</summary>
-                <div class="details-content">
-                    <div class="card edu-card">
-                        <div class="formula-list" id="ecuaciones"></div>
-                    </div>
-                    <p id="ecuaciones-nota" class="field-hint"></p>
-                </div>
-            </details>
-
-            <!-- IDEAS CLAVE -->
-            <details class="custom-details">
-                <summary>Ideas clave</summary>
-                <div class="details-content">
-                    <ul class="key-ideas">
-                        <li data-i18n="idea-masa">Sin aire, <strong>todos los objetos caen igual</strong>, pesen lo que pesen: una pluma y una bola de acero llegan a la vez.</li>
-                        <li data-i18n="idea-g">La aceleración es siempre <strong><i>g</i> hacia abajo</strong>, también cuando el objeto sube y en el punto más alto.</li>
-                        <li data-i18n="idea-cima">En el punto más alto, la velocidad <strong>vertical</strong> es cero; la horizontal sigue igual. Solo en el tiro vertical se para del todo, durante un instante.</li>
-                        <li data-i18n="idea-indep">El movimiento horizontal y el vertical son <strong>independientes</strong>: una bola lanzada en horizontal y otra soltada a la vez llegan juntas al suelo.</li>
-                        <li data-i18n="idea-aire">El aire frena más a los objetos ligeros y grandes. Con aire, la trayectoria <strong>ya no es una parábola</strong>.</li>
-                    </ul>
-                </div>
-            </details>
-
-        </aside>
-
-        <!-- ── PANEL DE SIMULACIÓN ───────────────────────────────── -->
-        <main class="simulation-panel">
-
-            <div class="sim-dock">
-                <div class="dock-group">
-                    <button id="btn-lanzar" type="button" class="canvas-btn btn-primary" aria-keyshortcuts="Space" title="Lanzar, pausar o reanudar (barra espaciadora)"><svg id="ico-play" class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg id="ico-pausa" class="ico" viewBox="0 0 16 16" aria-hidden="true" style="display:none"><rect x="3" y="2.5" width="3.6" height="11" rx="1"/><rect x="9.4" y="2.5" width="3.6" height="11" rx="1"/></svg><span id="btn-lanzar-txt" class="btn-txt">Lanzar</span></button>
-                    <button id="btn-reiniciar" type="button" class="canvas-btn" aria-keyshortcuts="R" title="Volver al principio (tecla R)"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M1.6 2.2l1.5 4.3 4.2-1.6z"/></svg><span class="btn-txt">Reiniciar</span></button>
-                </div>
-                <div class="dock-group">
-                    <span class="dock-label" id="lbl-velocidad">Velocidad</span>
-                    <div class="dock-seg" role="radiogroup" aria-labelledby="lbl-velocidad">
-                        <button type="button" class="dock-seg-btn" data-speed="0.25" role="radio" aria-checked="false" aria-label="Velocidad ×0,25">×0,25</button>
-                        <button type="button" class="dock-seg-btn" data-speed="0.5" role="radio" aria-checked="false" aria-label="Velocidad ×0,5">×0,5</button>
-                        <button type="button" class="dock-seg-btn active" data-speed="1" role="radio" aria-checked="true" aria-label="Velocidad ×1">×1</button>
-                    </div>
-                </div>
-                <div class="dock-group">
-                    <button id="btn-graficas" type="button" class="canvas-btn" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.5v12.5h12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 12 Q7 1 13 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="btn-txt">Gráficas</span></button>
-                </div>
-                <div class="dock-row instante-row">
-                    <label for="slider-instante" class="dock-label">Instante</label>
-                    <button type="button" id="btn-menos" class="step-btn" aria-label="Retroceder un punto de la estela" title="Retroceder un punto de la estela">−</button>
-                    <input type="range" id="slider-instante" min="0" max="1000" value="0" step="1" disabled>
-                    <button type="button" id="btn-mas" class="step-btn" aria-label="Avanzar un punto de la estela" title="Avanzar un punto de la estela">+</button>
-                    <span id="val-instante" class="value-badge">0,00 s</span>
-                </div>
-            </div>
-            <p class="girar-movil">Gira el móvil para ver la simulación más grande.</p>
-
-            <!-- Botón de tema -->
-            <button id="theme-btn" class="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" aria-expanded="false">
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><radialGradient id="ic-tenis" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4ff9a"/><stop offset=".6" stop-color="#d4e83a"/><stop offset="1" stop-color="#97a81c"/></radialGradient></defs>
+                <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/>
+                <rect x="5" y="20" width="10" height="16" fill="#c47a58" stroke="#071a2b" stroke-width="1.8"/>
+                <path d="M15 18Q26 6 33 29" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="1.5 4" stroke-linecap="round"/>
+                <circle cx="33" cy="30" r="4.6" fill="url(#ic-tenis)" stroke="#071a2b" stroke-width="1.6"/>
+            </svg>
+            <h1><span class="solo-ancho">Caída libre y tiro parabólico</span><span class="solo-movil">Caída libre y tiro parabólico</span></h1>
+        </div>
+        <div class="carril modos" role="tablist" aria-label="Modo">
+            <button type="button" class="carril-btn" id="mode-vertical" data-modo="vertical" role="tab" aria-selected="true">Vertical</button>
+            <button type="button" class="carril-btn" id="mode-parab" data-modo="parab" role="tab" aria-selected="false">Parabólico</button>
+            <button type="button" class="carril-btn" id="mode-reto" data-modo="calcula" role="tab" aria-selected="false"><span class="solo-ancho">Calcula y comprueba</span><span class="solo-movil">Calcula</span></button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="¿Qué tienen en común?" aria-label="¿Qué tienen en común?">?</button>
+            <button id="btn-ecuaciones" type="button" class="boton-suelto boton-ecuaciones" aria-expanded="false" aria-controls="panel-ecuaciones"><b>x =</b> Ecuaciones</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
                     c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
@@ -355,6 +64,25 @@
                 </svg>
             </button>
             <div id="theme-panel" class="theme-panel" aria-hidden="true">
+                <p class="theme-panel-title">Ritmo</p>
+                <div class="carril ritmo" role="radiogroup" aria-label="Ritmo de la simulación">
+                    <button type="button" class="carril-btn" data-ritmo="1" role="radio" aria-checked="true">×1</button>
+                    <button type="button" class="carril-btn" data-ritmo="0.5" role="radio" aria-checked="false">×0,5</button>
+                    <button type="button" class="carril-btn" data-ritmo="0.25" role="radio" aria-checked="false">×0,25</button>
+                </div>
+                <p class="theme-panel-title">Estela: un punto cada</p>
+                <div class="carril ritmo" role="radiogroup" aria-label="Estela: un punto cada">
+                    <button type="button" class="carril-btn" data-estela="0.1" role="radio" aria-checked="false">0,1 s</button>
+                    <button type="button" class="carril-btn" data-estela="0.2" role="radio" aria-checked="true">0,2 s</button>
+                    <button type="button" class="carril-btn" data-estela="0.5" role="radio" aria-checked="false">0,5 s</button>
+                </div>
+                <p class="theme-panel-title">Vista</p>
+                <label class="check-row" for="check-vectores"><input type="checkbox" id="check-vectores" checked><span>Vectores velocidad y aceleración</span></label>
+                <label class="check-row" for="check-comp" id="fila-comp" hidden><input type="checkbox" id="check-comp" checked><span>Componentes vₓ y vᵧ</span></label>
+                <label class="check-row" for="check-conservar" id="fila-conservar" hidden><input type="checkbox" id="check-conservar"><span>Conservar las trayectorias anteriores</span></label>
+                <label class="check-row" for="check-pausa-cima"><input type="checkbox" id="check-pausa-cima"><span>Pausar en el punto más alto</span></label>
+                <label class="check-row" for="check-ocultar"><input type="checkbox" id="check-ocultar"><span>Ocultar los resultados (para predecir)</span></label>
+                <label class="check-row" for="check-pantalla"><input type="checkbox" id="check-pantalla"><span>Pantalla completa</span></label>
                 <p class="theme-panel-title">Tema visual</p>
                 <div class="theme-options">
                     <button class="theme-opt" data-theme="marca">
@@ -371,16 +99,193 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </header>
 
-            <div id="canvas-container"></div>
+    <!-- ── FILA DE CONTEXTO: lugar · objeto · aire · g · lanzar y reiniciar ── -->
+    <div class="barra-sus">
+        <span class="barra-sus-label no-calcula">Lugar</span>
+        <div class="carril lugares no-calcula" role="radiogroup" aria-label="Lugar">
+            <button type="button" class="carril-btn" data-lugar="tierra" role="radio" aria-checked="true"><span class="punto" style="--c:#3fa7e0"></span>Tierra</button>
+            <button type="button" class="carril-btn" data-lugar="luna" role="radio" aria-checked="false"><span class="punto" style="--c:#c9ced4"></span>Luna</button>
+            <button type="button" class="carril-btn" data-lugar="marte" role="radio" aria-checked="false"><span class="punto" style="--c:#e0703c"></span>Marte</button>
+            <button type="button" class="carril-btn" data-lugar="jupiter" role="radio" aria-checked="false"><span class="punto" style="--c:#d9b27a"></span>Júpiter</button>
+        </div>
+        <span class="barra-sus-label no-calcula">Objeto</span>
+        <div class="carril objetos no-calcula" role="radiogroup" aria-label="Objeto">
+            <button type="button" class="carril-btn" data-obj="tenis" role="radio" aria-checked="true" title="Pelota de tenis · 58 g" aria-label="Pelota de tenis, 58 g"><span class="ico-obj" data-ico="tenis"></span></button>
+            <button type="button" class="carril-btn" data-obj="acero" role="radio" aria-checked="false" title="Bola de acero · 1 kg" aria-label="Bola de acero, 1 kg"><span class="ico-obj" data-ico="acero"></span></button>
+            <button type="button" class="carril-btn" data-obj="baloncesto" role="radio" aria-checked="false" title="Balón de baloncesto · 620 g" aria-label="Balón de baloncesto, 620 g"><span class="ico-obj" data-ico="baloncesto"></span></button>
+            <button type="button" class="carril-btn" data-obj="pingpong" role="radio" aria-checked="false" title="Pelota de ping-pong · 2,7 g" aria-label="Pelota de ping-pong, 2,7 g"><span class="ico-obj" data-ico="pingpong"></span></button>
+            <button type="button" class="carril-btn" data-obj="papel" role="radio" aria-checked="false" title="Bola de papel · 5 g" aria-label="Bola de papel, 5 g"><span class="ico-obj" data-ico="papel"></span></button>
+            <button type="button" class="carril-btn" data-obj="pluma" role="radio" aria-checked="false" title="Pluma · 0,1 g" aria-label="Pluma, 0,1 g"><span class="ico-obj" data-ico="pluma"></span></button>
+        </div>
+        <button type="button" id="sw-aire" class="interruptor no-calcula" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span><span class="solo-ancho">Con aire</span><span class="solo-movil">Aire</span></button>
+        <p id="frase" class="sus-info"></p>
+        <div class="acciones-sim">
+            <button id="btn-lanzar" type="button" class="boton-suelto" aria-keyshortcuts="Space" title="Lanzar, pausar o seguir (barra espaciadora)"><span class="ico-l" aria-hidden="true">▶</span> <span class="txt-l">Lanzar</span></button>
+            <button id="btn-reiniciar" type="button" class="boton-suelto" aria-keyshortcuts="R" title="Volver al principio (tecla R)" aria-label="Reiniciar"><span aria-hidden="true">↺</span><span class="solo-ancho"> Reiniciar</span></button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="¿Qué tienen en común?">?</button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ecuaciones" aria-label="Ecuaciones"><b>x=</b></button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b boton-retos" data-reenvia="btn-retos" aria-label="Retos"><span aria-hidden="true">★</span></button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <div id="canvas-container"></div>
+                <!-- Mandos del lanzamiento, sobre su franja de la tarjeta de la escena -->
+                <div id="mandos" class="mandos-lienzo mandos-caida">
+                    <div class="fila-uno">
+                        <div class="carril ejemplos-v solo-vertical" role="group" aria-label="Ejemplos">
+                            <button type="button" class="carril-btn" data-h="45" data-v="0">Caída libre</button>
+                            <button type="button" class="carril-btn" data-h="0" data-v="20"><span class="solo-ancho">Lanzar hacia arriba</span><span class="solo-movil">Hacia arriba</span></button>
+                            <button type="button" class="carril-btn" data-h="30" data-v="-10"><span class="solo-ancho">Lanzar hacia abajo</span><span class="solo-movil">Hacia abajo</span></button>
+                        </div>
+                        <div class="carril ejemplos-p solo-parab" role="group" aria-label="Ejemplos">
+                            <button type="button" class="carril-btn" data-h="20" data-v="10" data-a="0"><span class="solo-ancho">Tiro horizontal</span><span class="solo-movil">Horizontal</span></button>
+                            <button type="button" class="carril-btn" data-h="0" data-v="20" data-a="45">Desde el suelo</button>
+                            <button type="button" class="carril-btn" data-h="20" data-v="15" data-a="30"><span class="solo-ancho">Desde una azotea</span><span class="solo-movil">Azotea</span></button>
+                        </div>
+                        <div class="carril problemas solo-calcula" role="radiogroup" aria-label="Problema">
+                            <button type="button" class="carril-btn" data-reto="balcon" role="radio" aria-checked="true"><span class="solo-ancho">Hasta el balcón</span><span class="solo-movil">Balcón</span></button>
+                            <button type="button" class="carril-btn" data-reto="tarda" role="radio" aria-checked="false"><span class="solo-ancho">¿Cuánto tarda?</span><span class="solo-movil">¿Tarda?</span></button>
+                            <button type="button" class="carril-btn" data-reto="diana" role="radio" aria-checked="false"><span class="solo-ancho">A la diana</span><span class="solo-movil">Diana</span></button>
+                            <button type="button" class="carril-btn" data-reto="angulos" role="radio" aria-checked="false"><span class="solo-ancho">Dos ángulos</span><span class="solo-movil">Ángulos</span></button>
+                        </div>
+                        <div class="interruptores solo-vertical">
+                            <button type="button" id="sw-comparar" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span><span class="solo-ancho">Comparar con<span class="txt-otro"> otro objeto</span></span><span class="solo-movil">Comparar</span></button>
+                            <span id="selector-obj2" class="selector-obj2" hidden>
+                                <span id="ico-obj2" class="ico-obj" aria-hidden="true"></span>
+                                <label class="sr-only" for="select-objeto2">Segundo objeto</label>
+                                <select id="select-objeto2">
+                                    <option value="acero">Bola de acero · 1 kg</option>
+                                    <option value="baloncesto">Balón · 620 g</option>
+                                    <option value="tenis">Pelota de tenis · 58 g</option>
+                                    <option value="pingpong">Ping-pong · 2,7 g</option>
+                                    <option value="papel">Bola de papel · 5 g</option>
+                                    <option value="pluma" selected>Pluma · 0,1 g</option>
+                                </select>
+                            </span>
+                        </div>
+                        <div class="interruptores solo-parab">
+                            <button type="button" id="sw-soltar" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Soltar otra bola a la vez</button>
+                        </div>
+                        <button type="button" id="calc-nuevo" class="boton-suelto solo-calcula"><span aria-hidden="true">↻</span> Otro problema</button>
+                    </div>
+                    <div class="deslizadores solo-vertical">
+                        <div class="fila-sl">
+                            <div class="fila-slider"><label for="slider-h-vert">Altura inicial h₀</label><span class="valor-slider" id="val-h-vert">45 m</span></div>
+                            <input type="range" id="slider-h-vert" min="0" max="100" value="45" step="1">
+                            <div class="slider-bounds"><span>0 m</span><span>100 m</span></div>
+                        </div>
+                        <div class="fila-sl">
+                            <div class="fila-slider"><label for="slider-v-vert">Velocidad inicial v₀</label><span class="valor-slider" id="val-v-vert">0 m/s · soltar</span></div>
+                            <input type="range" id="slider-v-vert" min="-30" max="30" value="0" step="0.5">
+                            <div class="slider-bounds"><span>↓ 30 m/s</span><span>soltar</span><span>30 m/s ↑</span></div>
+                        </div>
+                    </div>
+                    <div class="deslizadores tres solo-parab">
+                        <div class="fila-sl">
+                            <div class="fila-slider"><label for="slider-h-parab">Altura inicial h₀</label><span class="valor-slider" id="val-h-parab">20 m</span></div>
+                            <input type="range" id="slider-h-parab" min="0" max="50" value="20" step="1">
+                            <div class="slider-bounds"><span>0 m</span><span>50 m</span></div>
+                        </div>
+                        <div class="fila-sl">
+                            <div class="fila-slider"><label for="slider-v-parab">Rapidez inicial v₀</label><span class="valor-slider" id="val-v-parab">15 m/s</span></div>
+                            <input type="range" id="slider-v-parab" min="0" max="30" value="15" step="0.5">
+                            <div class="slider-bounds"><span>0 m/s</span><span>30 m/s</span></div>
+                        </div>
+                        <div class="fila-sl">
+                            <div class="fila-slider"><label for="slider-a-parab">Ángulo α</label><span class="valor-slider" id="val-a-parab">30°</span></div>
+                            <input type="range" id="slider-a-parab" min="-30" max="90" value="30" step="1">
+                            <div class="slider-bounds"><span>−30° (hacia abajo)</span><span>90°</span></div>
+                        </div>
+                    </div>
+                    <p class="nota-mando solo-calcula" id="nota-calcula">En la Tierra (g = 9,8 m/s²) y sin aire. Resuélvelo en tu cuaderno, escribe el resultado en el panel y comprueba con «Comprobar».</p>
+                </div>
+                <!-- Instante: − valor + sobre la tarjeta de las gráficas; con el teclado, también el deslizador oculto -->
+                <div id="instante" class="instante-caja">
+                    <span class="instante-lab" aria-hidden="true">Instante</span>
+                    <button type="button" id="btn-menos" class="boton-suelto" aria-label="Retroceder un punto de la estela" title="Retroceder un punto de la estela">−</button>
+                    <output id="val-instante" for="slider-instante">0,00 s</output>
+                    <button type="button" id="btn-mas" class="boton-suelto" aria-label="Avanzar un punto de la estela" title="Avanzar un punto de la estela">+</button>
+                    <label class="sr-only" for="slider-instante">Instante</label>
+                    <input type="range" id="slider-instante" class="sr-only" min="0" max="1000" value="0" step="1">
+                </div>
+                <!-- Ampliar cada gráfica sobre la escena (y ✕ para volver; también Esc) -->
+                <button type="button" id="zoom-g1" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la gráfica de posición" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-g2" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la gráfica de velocidad" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-cerrar" class="boton-zoom boton-zoom-cerrar" aria-label="Volver a la escena" title="Volver a la escena (Esc)" hidden>✕</button>
+                <!-- Calcula y comprueba: la respuesta, dentro del panel de estado -->
+                <div id="calcula-caja" class="calcula-caja solo-calcula">
+                    <label for="reto-input" id="reto-pregunta">Tu respuesta</label>
+                    <div class="reto-fila">
+                        <input type="text" id="reto-input" inputmode="decimal" autocomplete="off" class="reto-input">
+                        <span id="reto-unidad" class="reto-unidad">m/s</span>
+                        <button type="button" id="reto-lanzar" class="boton-suelto boton-comprobar">Comprobar</button>
+                    </div>
+                    <p id="reto-feedback" class="reto-feedback" aria-live="polite"></p>
+                    <p id="reto-pista" class="reto-pista"></p>
+                </div>
+            </div>
             <div id="anuncio" class="sr-only" aria-live="polite"></div>
         </main>
-
     </div>
+
+    <!-- ── AYUDA ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>¿Qué tienen en común?</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <p data-i18n="intro">Todo lo que se lanza cerca del suelo, sin aire, se mueve con la <strong>misma aceleración</strong>: la de la gravedad, <i>g</i>, siempre hacia abajo. La caída libre, el tiro vertical y el tiro parabólico son el mismo movimiento: solo cambian la altura y la velocidad con que empiezan.</p>
+        <div class="card">
+            <div class="formula"><span class="formula-name">En horizontal</span><span data-i18n="qr-x">velocidad constante (MRU)</span></div>
+            <div class="formula"><span class="formula-name">En vertical</span><span data-i18n="qr-y">aceleración <i>g</i> hacia abajo (MRUA)</span></div>
+        </div>
+        <ul class="key-ideas">
+            <li data-i18n="idea-masa">Sin aire, <strong>todos los objetos caen igual</strong>, pesen lo que pesen: una pluma y una bola de acero llegan a la vez.</li>
+            <li data-i18n="idea-g">Sin aire, la aceleración es siempre <strong><i>g</i> hacia abajo</strong>, también cuando el objeto sube y en el punto más alto.</li>
+            <li data-i18n="idea-cima">En el punto más alto, la velocidad <strong>vertical</strong> es cero; la horizontal sigue igual. Solo en el tiro vertical se para del todo, durante un instante.</li>
+            <li data-i18n="idea-indep">El movimiento horizontal y el vertical son <strong>independientes</strong>: una bola lanzada en horizontal y otra soltada a la vez llegan juntas al suelo.</li>
+            <li data-i18n="idea-aire">El aire frena más a los objetos ligeros y grandes. Con aire, la trayectoria <strong>ya no es una parábola</strong>.</li>
+        </ul>
+        <p class="nota">Signos: hacia arriba es positivo. Por eso, al caer, vᵧ y a salen negativas.</p>
+        <p class="nota">Júpiter no tiene suelo: es una bola de gas. Imaginamos una plataforma y quitamos el aire para comparar solo la gravedad. En Marte hay aire, pero muy tenue: no lo tenemos en cuenta.</p>
+    </div>
+
+    <!-- ── ECUACIONES (con los valores del lanzamiento) ── -->
+    <div id="panel-ecuaciones" class="panel-flotante panel-ayuda panel-ecuaciones" hidden>
+        <div class="panel-cab"><h2>Ecuaciones del movimiento</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ecuaciones" aria-label="Cerrar">✕</button></div>
+        <div class="card"><div class="formula-list" id="ecuaciones"></div></div>
+        <p id="ecuaciones-nota" class="nota"></p>
+    </div>
+
+    <!-- ── RETOS (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <p class="nota">Se guardan en este navegador, sin enviar nada a ningún sitio.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="js/escena-comun.js"></script>
+    <script src="js/arranque-comun.js"></script>
+    <script src="js/dibujo-comun.js"></script>
     <script src="js/parametros.js"></script>
+    <script src="js/retos-comun.js"></script>
     <script src="js/fisica.js"></script>
+    <script src="js/calcula.js"></script>
+    <script src="js/retos.js"></script>
+    <script src="js/dibujo.js"></script>
     <script src="js/escena.js"></script>
-    <script src="js/reto.js"></script>
-    <script src="js/sketch.js"></script>
 </body>
 </html>
