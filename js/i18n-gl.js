@@ -411,4 +411,14 @@ window.I18N_GL = {
     "Escena de lanzamientos: un edificio con dos cintas métricas, la pelota con su estela cada cierto tiempo, sus vectores velocidad y aceleración y, a la derecha, el panel de estado y las gráficas. Los cambios importantes se leen en voz alta.": "Escena de lanzamentos: un edificio con dúas cintas métricas, a pelota coa súa estela cada certo tempo, os seus vectores velocidade e aceleración e, á dereita, o panel de estado e as gráficas. Os cambios importantes lense en voz alta.",
     "El aire solo se tiene en cuenta en la Tierra.": "O aire só se ten en conta na Terra.",
     "en la Tierra y sin aire": "na Terra e sen aire",
+    // Transporte, enlace y teclado (v1.3)
+    "Enlace para clase": "Ligazón para a clase",
+    "Copia un enlace que abre la simulación tal como está ahora": "Copia unha ligazón que abre a simulación tal como está agora",
+    "el modo «Calcula y comprueba»": "o modo «Calcula e comproba»",
+    "un tiro parabólico": "un tiro parabólico",
+    "una caída o un tiro vertical": "unha caída ou un tiro vertical",
+    "desde {h} m con g = {g} m/s²": "desde {h} m con g = {g} m/s²",
+    "Flechas en «Instante»: mover el instante de la gráfica (también − y +)": "Frechas en «Instante»: mover o instante da gráfica (tamén − e +)",
+    // Transporte, enlace y teclado (v1.3)
+    "Lanzar, o volver a lanzar desde el principio": "Lanzar, ou volver lanzar desde o principio",
 };

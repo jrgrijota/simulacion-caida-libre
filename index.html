@@ -64,12 +64,6 @@
                 </svg>
             </button>
             <div id="theme-panel" class="theme-panel" aria-hidden="true">
-                <p class="theme-panel-title">Ritmo</p>
-                <div class="carril ritmo" role="radiogroup" aria-label="Ritmo de la simulación">
-                    <button type="button" class="carril-btn" data-ritmo="1" role="radio" aria-checked="true">×1</button>
-                    <button type="button" class="carril-btn" data-ritmo="0.5" role="radio" aria-checked="false">×0,5</button>
-                    <button type="button" class="carril-btn" data-ritmo="0.25" role="radio" aria-checked="false">×0,25</button>
-                </div>
                 <p class="theme-panel-title">Estela: un punto cada</p>
                 <div class="carril ritmo" role="radiogroup" aria-label="Estela: un punto cada">
                     <button type="button" class="carril-btn" data-estela="0.1" role="radio" aria-checked="false">0,1 s</button>
@@ -123,7 +117,9 @@
         <button type="button" id="sw-aire" class="interruptor no-calcula" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span><span class="solo-ancho">Con aire</span><span class="solo-movil">Aire</span></button>
         <p id="frase" class="sus-info"></p>
         <div class="acciones-sim">
-            <button id="btn-lanzar" type="button" class="boton-suelto" aria-keyshortcuts="Space" title="Lanzar, pausar o seguir (barra espaciadora)"><span class="ico-l" aria-hidden="true">▶</span> <span class="txt-l">Lanzar</span></button>
+            <button id="btn-lanzar" type="button" class="boton-suelto" title="Lanzar, o volver a lanzar desde el principio"><span class="ico-l" aria-hidden="true">▶</span> <span class="txt-l">Lanzar</span></button>
+            <div id="transporte" class="transporte-hueco"></div>
+            <button id="btn-enlace" type="button" class="boton-suelto" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora"><span aria-hidden="true">🔗</span><span class="solo-ancho"> Enlace para clase</span><span class="sr-only solo-movil">Enlace para clase</span></button>
             <button id="btn-reiniciar" type="button" class="boton-suelto" aria-keyshortcuts="R" title="Volver al principio (tecla R)" aria-label="Reiniciar"><span aria-hidden="true">↺</span><span class="solo-ancho"> Reiniciar</span></button>
             <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="¿Qué tienen en común?">?</button>
             <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ecuaciones" aria-label="Ecuaciones"><b>x=</b></button>

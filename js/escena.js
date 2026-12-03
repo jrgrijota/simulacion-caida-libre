@@ -17,7 +17,7 @@ const S = {
     modo: 'vertical',              // vertical | parab | calcula
     obj: 'tenis', obj2: 'pluma', lugar: 'tierra', aire: false,
     comparar: false, soltar: false, conservar: false,
-    vectores: true, comp: true, estela: 0.2, pausaCima: false, ocultar: false, ritmo: 1,
+    vectores: true, comp: true, estela: 0.2, pausaCima: false, ocultar: false,
     trays: { main: null, otro: null, soltada: null, vacio: null },
     fantasmas: [], fantasmaHecho: false,
     t: 0, estado: 'listo', tLlegada: -1e9, tCimaReal: -1e9,
@@ -809,10 +809,14 @@ function tFinal() {
     const t = S.trays;
     return Math.max(0, ...[t.main, t.otro, t.soltada].filter(x => x && x.valido).map(x => x.tf));
 }
+const DT_PASO = 1 / 60;   // un paso del transporte (⏮ ⏭): un fotograma
 function avanzar() {
-    if (S.estado !== 'vuelo') return;
+    // Pausa, paso a paso y cámara lenta (js/escena-comun.js, apartado 10). En vuelo corre
+    // con el ritmo; con la animación parada, cada ⏭ pendiente mueve el instante un paso.
+    const dt = dtDelFotograma(Math.min(deltaTime || 16.7, 50) / 1000, DT_PASO);
+    if (S.estado !== 'vuelo') { if (dt > 0) irA(S.t + dt); return; }
     const m = S.trays.main, antes = S.t;
-    S.t += Math.min(deltaTime || 16.7, 50) / 1000 * S.ritmo;
+    S.t += dt;
     if (m && m.tCima != null && antes < m.tCima && S.t >= m.tCima) {
         if (S.pausaCima) { S.t = m.tCima; setEstado('pausa'); }
         anunciarCima(m);
@@ -824,13 +828,15 @@ function avanzar() {
 function setEstado(e) {
     S.estado = e;
     const calc = S.modo === 'calcula';
-    const txt = e === 'vuelo' ? 'Pausa' : e === 'pausa' ? 'Seguir' : calc ? 'Comprobar' : e === 'fin' ? 'Otra vez' : 'Lanzar';
+    // La pausa y el seguir son del transporte común; este botón lanza y, con el vuelo en marcha, vuelve a lanzar
+    const txt = e === 'vuelo' || e === 'pausa' ? 'Otra vez' : calc ? 'Comprobar' : e === 'fin' ? 'Otra vez' : 'Lanzar';
     const b = $('btn-lanzar');
-    b.querySelector('.ico-l').textContent = e === 'vuelo' ? '❚❚' : '▶';
+    b.querySelector('.ico-l').textContent = '▶';
     b.querySelector('.txt-l').textContent = ' ' + i18n.t(txt);
     b.setAttribute('aria-label', i18n.t(txt));
-    b.classList.toggle('active', e === 'vuelo');
     $('slider-instante').disabled = e === 'listo';
+    // La pieza común: «en pausa» = todo lo que no es vuelo (en «listo» y «fin», Seguir lanza)
+    if (TIEMPO.ui && TIEMPO.pausa !== (e !== 'vuelo')) { TIEMPO.pausa = e !== 'vuelo'; TIEMPO.acum = 0; TIEMPO.ui.actualizar(); }
     mostrarInstante();
 }
 function lanzarOPausar() {
@@ -1082,7 +1088,6 @@ function actualizarUI() {
     marcar('[data-modo]', x => x.dataset.modo === S.modo, 'aria-selected');
     marcar('[data-lugar]', x => x.dataset.lugar === S.lugar);
     marcar('[data-obj]', x => x.dataset.obj === S.obj);
-    marcar('[data-ritmo]', x => +x.dataset.ritmo === S.ritmo);
     marcar('[data-estela]', x => +x.dataset.estela === S.estela);
     const hay = LUGARES[S.lugar].aire, sa = $('sw-aire');
     sa.setAttribute('aria-checked', String(S.aire && hay));
@@ -1174,7 +1179,6 @@ function iniciarEventos(cv) {
         $('slider-h-parab').value = b.dataset.h; $('slider-v-parab').value = b.dataset.v; $('slider-a-parab').value = b.dataset.a; actualizarInsignias(); marcarEjemplo(); recalcular();
     }));
     // ⚙ ajustes
-    document.querySelectorAll('[data-ritmo]').forEach(b => b.addEventListener('click', () => { S.ritmo = +b.dataset.ritmo; actualizarUI(); }));
     document.querySelectorAll('[data-estela]').forEach(b => b.addEventListener('click', () => { S.estela = +b.dataset.estela; actualizarUI(); }));
     $('check-vectores').addEventListener('change', (e) => { S.vectores = e.target.checked; });
     $('check-comp').addEventListener('change', (e) => { S.comp = e.target.checked; });
@@ -1188,7 +1192,9 @@ function iniciarEventos(cv) {
         } catch (err) { /* nada */ }
     });
     // lanzar, reiniciar, instante
-    $('btn-lanzar').addEventListener('click', lanzarOPausar);
+    $('btn-lanzar').addEventListener('click', () => {
+        if (S.estado === 'vuelo' || S.estado === 'pausa') { S.t = 0; S.tLlegada = -1e9; setEstado('vuelo'); } else lanzarOPausar();
+    });
     $('btn-reiniciar').addEventListener('click', () => { reiniciar(); if (S.modo === 'calcula') { S.calc.ok = null; } });
     const sl = $('slider-instante');
     sl.addEventListener('input', () => irA(+sl.value / 1000 * tFinal()));
@@ -1228,13 +1234,26 @@ function iniciarEventos(cv) {
     iniciarPopover('btn-ayuda', 'panel-ayuda');
     iniciarPopover('btn-ecuaciones', 'panel-ecuaciones');
     document.querySelectorAll('[data-reenvia]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); $(b.dataset.reenvia).click(); }));
-    // teclado: barra espaciadora (lanzar o pausar) y R (reiniciar), si el foco no está en un control
+    // Pausa, paso a paso (⏮ ⏭) y cámara lenta: js/escena-comun.js. La barra espaciadora, «.» y «,» salen de ahí.
+    iniciarTransporte({
+        hueco: '#transporte', atras: () => { if (S.estado !== 'listo') irA(S.t - DT_PASO); },
+        alCambiar: () => {
+            if (TIEMPO.pausa && S.estado === 'vuelo') setEstado('pausa');
+            else if (!TIEMPO.pausa && S.estado !== 'vuelo') { lanzarOPausar(); if (S.estado !== 'vuelo') { TIEMPO.pausa = true; TIEMPO.ui.actualizar(); } }
+        },
+    });
+    TIEMPO.pausa = S.estado !== 'vuelo'; TIEMPO.ui.actualizar();
+    // R (reiniciar), si el foco no está en un control
     document.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.target.closest('button, input, select, textarea, summary, a')) return;
-        if (e.key === ' ') { e.preventDefault(); lanzarOPausar(); }
-        else if (e.key === 'r' || e.key === 'R') reiniciar();
+        if (e.key === 'r' || e.key === 'R') reiniciar();
     });
+    // Enlace para clase: los mismos parámetros que lee aplicarUrl (la pausa es solo la de «pausar en el punto más alto»)
+    TIEMPO.ui.parametros = (p) => { if (TIEMPO.ritmo !== 1) p.set('ritmo', String(TIEMPO.ritmo)); };
+    TIEMPO.ui.partesNota = (partes) => { if (TIEMPO.ritmo !== 1) partes.push(tc('a cámara lenta (ritmo {r})', { r: RITMO_TXT_COMUN[TIEMPO.ritmo] || TIEMPO.ritmo })); };
+    iniciarEnlaceClase({ ruta: 'caida-libre', parametros: parametrosClase, nota: notaClase });
+    ayudaTeclado('panel-ayuda', [i18n.t('Flechas en «Instante»: mover el instante de la gráfica (también − y +)')]);
     // en los carriles, las flechas pasan a la opción vecina
     document.querySelectorAll('.carril[role="radiogroup"], .carril[role="tablist"]').forEach(grupo => {
         grupo.addEventListener('keydown', (e) => {
@@ -1250,6 +1269,32 @@ function iniciarEventos(cv) {
     document.querySelectorAll('.theme-opt').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('sim-caida-libre-tema', b.dataset.theme); } catch (e) { /* nada */ } }));
     const t = temaActual(), clave = { pizarra: 'dark', dia: 'light', marca: 'marca', contraste: 'contrast' }[t];
     document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === clave));
+}
+// ═════════ ENLACE PARA CLASE (js/escena-comun.js, apartado 11) ═════════
+function parametrosClase(p) {
+    const calc = S.modo === 'calcula';
+    if (S.modo !== 'vertical') p.set('modo', S.modo);
+    if (calc) p.set('reto', S.calc.tipo);
+    else {
+        const par = S.modo === 'parab', suf = par ? 'parab' : 'vert';
+        p.set('h', $('slider-h-' + suf).value); p.set('v', $('slider-v-' + suf).value);
+        if (par) p.set('angulo', $('slider-a-parab').value);
+        if (S.lugar !== 'tierra') p.set('lugar', S.lugar);
+        if (S.obj !== 'tenis') p.set('objeto', S.obj);
+        if (S.aire && LUGARES[S.lugar].aire) p.set('aire', '1');
+        if (S.comparar && !par) { p.set('comparar', '1'); p.set('objeto2', S.obj2); }
+        if (S.soltar && par) p.set('soltar', '1');
+        if (S.conservar && par) p.set('conservar', '1');
+    }
+    if (S.estela !== 0.2) p.set('estela', String(S.estela));
+    if (S.pausaCima) p.set('pausa', '1');
+    if (S.ocultar) p.set('ocultar', '1');
+    if (!S.vectores) p.set('vectores', '0');
+}
+function notaClase(partes) {
+    if (S.modo === 'calcula') { partes.push(i18n.t('el modo «Calcula y comprueba»')); return; }
+    const par = S.modo === 'parab', suf = par ? 'parab' : 'vert';
+    partes.push(i18n.t(par ? 'un tiro parabólico' : 'una caída o un tiro vertical') + ' ' + i18n.t('desde {h} m con g = {g} m/s²', { h: $('slider-h-' + suf).value, g: i18n.num(LUGARES[S.lugar].g, 1) }));
 }
 // Dirección con ajustes (fichas del alumnado): los mismos parámetros de la versión anterior
 function aplicarUrl() {
@@ -1278,8 +1323,8 @@ function aplicarUrl() {
         estela:       pulsar((v) => `[data-estela="${parseFloat(v.replace(',', '.'))}"]`),
         pausa:        casilla('check-pausa-cima'),
         ocultar:      casilla('check-ocultar'),
-        velocidad:    pulsar((v) => `[data-ritmo="${parseFloat(v.replace(',', '.'))}"]`),
-        ritmo:        pulsar((v) => `[data-ritmo="${parseFloat(v.replace(',', '.'))}"]`),
+        velocidad:    (v) => TIEMPO.ui.urlParam.ritmo(v),   // nombre antiguo de ?ritmo
+        ritmo:        TIEMPO.ui.urlParam.ritmo,   // 1, 0.5, 0,5, 0.25, normal, ½, ¼… (?pausa= sigue siendo «pausar en el punto más alto»)
         reto:         (v) => { if (RETOS[v]) { if (S.modo !== 'calcula') cambiarModo('calcula'); nuevoCalculo(v); } },
         retos:        (v) => { if (si(v)) abrirRetos(); },
     });
