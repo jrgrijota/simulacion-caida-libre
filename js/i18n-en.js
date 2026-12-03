@@ -403,6 +403,7 @@ window.I18N_EN = {
     "Seguir": "Resume",
     "Otra vez": "Again",
     "Escribe un número positivo (puedes usar coma decimal).": "Type a positive number (you can use a decimal point).",
+    "Escribe un valor razonable (como máximo 1000).": "Type a reasonable value (1000 at most).",
     "Pulsa «Otro problema» para uno con datos distintos.": "Press “Another problem” for one with different data.",
     "Escribe tu respuesta y comprueba: aquí verás las ecuaciones de tu lanzamiento.": "Type your answer and check it: here you will see the equations of your launch.",
     "Sin movimiento no hay ecuaciones que mostrar.": "With no motion there are no equations to show.",

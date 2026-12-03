@@ -403,6 +403,7 @@ window.I18N_EU = {
     "Seguir": "Jarraitu",
     "Otra vez": "Berriro",
     "Escribe un número positivo (puedes usar coma decimal).": "Idatzi zenbaki positibo bat (koma hamartarra erabil dezakezu).",
+    "Escribe un valor razonable (como máximo 1000).": "Idatzi balio zentzuzko bat (gehienez 1000).",
     "Pulsa «Otro problema» para uno con datos distintos.": "Sakatu «Beste problema bat» datu desberdinekin bat izateko.",
     "Escribe tu respuesta y comprueba: aquí verás las ecuaciones de tu lanzamiento.": "Idatzi zure erantzuna eta egiaztatu: hemen zure jaurtiketaren ekuazioak ikusiko dituzu.",
     "Sin movimiento no hay ecuaciones que mostrar.": "Mugimendurik gabe ez dago erakusteko ekuaziorik.",

@@ -403,6 +403,7 @@ window.I18N_CA = {
     "Seguir": "Continua",
     "Otra vez": "Una altra vegada",
     "Escribe un número positivo (puedes usar coma decimal).": "Escriu un nombre positiu (pots fer servir la coma decimal).",
+    "Escribe un valor razonable (como máximo 1000).": "Escriu un valor raonable (com a màxim 1000).",
     "Pulsa «Otro problema» para uno con datos distintos.": "Prem «Un altre problema» per tenir-ne un amb dades diferents.",
     "Escribe tu respuesta y comprueba: aquí verás las ecuaciones de tu lanzamiento.": "Escriu la teva resposta i comprova-la: aquí veuràs les equacions del teu llançament.",
     "Sin movimiento no hay ecuaciones que mostrar.": "Sense moviment no hi ha equacions per mostrar.",

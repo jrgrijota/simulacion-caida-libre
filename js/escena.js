@@ -210,11 +210,39 @@ function posBola(o, e) {
     const V = S.V;
     return { x: Xw(e.x) + o.dx, y: Math.min(Yw(e.y), V.yG - o.r) };
 }
-function trazado(tr, t1, dx = 0) {
+function trazadoTray(tr, t1, dx = 0) {
     let d = '';
     for (const q of tr.pts) { if (q.t > t1) break; d += (d ? 'L' : 'M') + (Xw(q.x) + dx).toFixed(1) + ' ' + Yw(q.y).toFixed(1); }
     const e = tr.estadoEn(t1);
-    return d + (d ? 'L' : 'M') + (Xw(e.x) + dx).toFixed(1) + ' ' + Yw(e.y).toFixed(1);
+    return new Path2D(d + (d ? 'L' : 'M') + (Xw(e.x) + dx).toFixed(1) + ' ' + Yw(e.y).toFixed(1));
+}
+// Puntos de la estela de una trayectoria (instantes k·estela), calculados una sola vez
+function puntosEstela(tr, est) {
+    let c = tr._est;
+    if (!c || c.est !== est) c = tr._est = { est, arr: [] };
+    const n = Math.ceil((tr.tf + 1e-6) / est);
+    for (let k = c.arr.length; k <= n; k++) c.arr.push(tr.estadoEn(k * est));
+    return c.arr;
+}
+// Pelota de la estela: sprite pre-renderizado (tipo, radio, giro, densidad y color de tinta)
+const SPRITES = new Map();
+function pelotaEstela(tipo, x, y, r, op, rot) {
+    const pd = pixelDensity(), clave = tipo + '|' + r.toFixed(2) + '|' + rot + '|' + pd + '|' + INK;
+    let sp = SPRITES.get(clave);
+    if (!sp) {
+        if (SPRITES.size > 60) SPRITES.clear();
+        const m = Math.ceil(tipo === 'pluma' ? r * 3.4 + 4 : r * 1.25 + 3), cv = document.createElement('canvas');
+        cv.width = cv.height = Math.ceil(2 * m * pd);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(pd, 0, 0, pd, 0, 0);
+        CTX_FUERA = ctx;
+        try { pelota(tipo, m, m, r, 1, rot); } finally { CTX_FUERA = null; }
+        sp = { cv, m }; SPRITES.set(clave, sp);
+    }
+    const c = drawingContext, a0 = c.globalAlpha;
+    c.globalAlpha = a0 * op;
+    c.drawImage(sp.cv, x - sp.m, y - sp.m, 2 * sp.m, 2 * sp.m);
+    c.globalAlpha = a0;
 }
 function dibujarMundo() {
     const V = S.V, m = V.m, W = V.W, H = V.H, yG = V.yG, xc = V.X0 - 36;
@@ -224,13 +252,13 @@ function dibujarMundo() {
         const t = S.t, oc = S.ocultar && S.estado === 'fin';
         // trayectorias conservadas de lanzamientos anteriores
         if (S.modo === 'parab') S.fantasmas.forEach(f => {
-            forma(trazado(f.tr, f.tr.tf), { s: '#ffffff', sw: 2.2, dash: [2, 6], lc: 'round', op: 0.7 });
+            forma(trazadoTray(f.tr, f.tr.tf), { s: '#ffffff', sw: 2.2, dash: [2, 6], lc: 'round', op: 0.7 });
             const ap = f.tr.estadoEn(f.tr.tCima != null ? f.tr.tCima : 0);
             chip(Math.min(W - 90, Xw(ap.x) + (m ? 40 : 78)), Yw(ap.y) - 2, f.etiqueta, '#dbe9f5', m ? 12.5 : 14);
         });
         // el mismo tiro sin aire, como referencia
         if (S.trays.vacio && V.parab) {
-            forma(trazado(S.trays.vacio, S.trays.vacio.tf), { s: '#ffffff', sw: 1.8, dash: [6, 6], op: 0.6 });
+            forma(trazadoTray(S.trays.vacio, S.trays.vacio.tf), { s: '#ffffff', sw: 1.8, dash: [6, 6], op: 0.6 });
             const f = S.trays.vacio.estadoEn(S.trays.vacio.tf);
             chip(Math.min(W - 50, Xw(f.x)), yG - 18, i18n.t('sin aire'), '#dbe9f5', m ? 12.5 : 14);
         }
@@ -245,22 +273,30 @@ function dibujarMundo() {
         const sol = S.trays.soltada, objs = objetosEnEscena();
         if (sol && objs[0]) {
             const o = objs[0], tA = Math.min(t, sol.tf), rr = o.r;
-            for (let tt = 0; tt < tA - 1e-6; tt += S.estela) { const e = sol.estadoEn(tt), p = posBola(o, e); pelota(o.tipo, p.x, p.y, rr, 0.38); }
+            const pe = puntosEstela(sol, S.estela);
+            for (let i = 0; i * S.estela < tA - 1e-6; i++) { const p = posBola(o, pe[i]); pelotaEstela(o.tipo, p.x, p.y, rr, 0.38, 0); }
             const n = Math.floor(Math.min(t, sol.tf, o.tr.tf) / S.estela + 1e-6);
+            const pa = puntosEstela(o.tr, S.estela);
             let par = '';
-            for (let i = 1; i <= n; i++) { const a = o.tr.estadoEn(i * S.estela), b = sol.estadoEn(i * S.estela); par += `M${Xw(b.x)} ${Yw(b.y)}L${Xw(a.x)} ${Yw(a.y)}`; }
-            forma(par, { s: CF.cam, sw: 1.4, dash: [2, 4], op: 0.9 });
+            for (let i = 1; i <= n; i++) { const a = pa[i], b = pe[i]; par += `M${Xw(b.x)} ${Yw(b.y)}L${Xw(a.x)} ${Yw(a.y)}`; }
+            if (par) forma(new Path2D(par), { s: CF.cam, sw: 1.4, dash: [2, 4], op: 0.9 });
             const e = sol.estadoEn(tA), p = posBola(o, e);
             pelota(o.tipo, p.x, p.y, rr);
         }
         // objetos: camino, estela, marcas en las cintas, la pelota y sus vectores
         objs.forEach((o, k) => {
             const tr = o.tr, tA = Math.min(t, tr.tf);
-            if (V.parab && k === 0 && tr.valido) forma(trazado(tr, tA), { s: '#ffffff', sw: 1.6, op: 0.45 });
-            if (tr.valido) for (let tt = 0; tt < tA - 1e-6; tt += S.estela) {
-                const e = tr.estadoEn(tt), p = posBola(o, e);
-                pelota(o.tipo, p.x, p.y, o.r, S.lugar === 'luna' ? 0.5 : 0.38, o.tipo === 'pluma' ? 18 : 0);
-                if (k === 0) { rayaV(xc, Yw(e.y), CF.Y); if (V.cintaH) rayaH(Xw(e.x), yG, CF.X); }
+            if (V.parab && k === 0 && tr.valido) forma(trazadoTray(tr, tA), { s: '#ffffff', sw: 1.6, op: 0.45 });
+            if (tr.valido) {
+                const pe = puntosEstela(tr, S.estela), rot = o.tipo === 'pluma' ? 18 : 0;
+                let rv = '', rh = '';
+                for (let i = 0; i * S.estela < tA - 1e-6; i++) {
+                    const e = pe[i], p = posBola(o, e);
+                    pelotaEstela(o.tipo, p.x, p.y, o.r, S.lugar === 'luna' ? 0.5 : 0.38, rot);
+                    if (k === 0) { rv += `M${xc + 3} ${Yw(e.y)}h22`; if (V.cintaH) rh += `M${Xw(e.x)} ${yG + 3}v21`; }
+                }
+                if (rv) { const pv = new Path2D(rv); forma(pv, { s: INK, sw: 4.6, lc: 'round' }); forma(pv, { s: CF.Y, sw: 2.4, lc: 'round' }); }
+                if (rh) { const ph = new Path2D(rh); forma(ph, { s: INK, sw: 4.6, lc: 'round' }); forma(ph, { s: CF.X, sw: 2.4, lc: 'round' }); }
             }
             const e = tr.estadoEn(tA), p = posBola(o, e);
             if (k === 0) {
@@ -559,32 +595,63 @@ function papel(x, y, w, h, titulo, grande, reserva) {
     const fs = grande ? 19 : 15.5;
     T(x + (grande ? 22 : 16), y + (grande ? 30 : 23), titulo, { fs: caber(titulo, w - (reserva != null ? reserva : grande ? (w < 500 ? 175 : 260) : 190), { fs, w: 700 }), w: 700, c: THEME.paperInk });
 }
+// La parte que no se mueve de cada gráfica (papel, cuadrícula, números, títulos y leyenda) se pinta
+// una vez en un lienzo auxiliar y se copia en cada fotograma mientras no cambie nada.
+const CAPAS_GRAF = new Map();
+function capaGrafica(x, y, w, h, o, G, hueco, pinta) {
+    const pd = pixelDensity(), M = 8;
+    const clave = [w, h, G, hueco, o.tit, o.ud, o.t1, o.dt, o.y0, o.y1, o.dy, o.leyenda ? o.series.map(se => se.lab + se.c + (se.disc ? 'd' : '')).join(',') : '', temaActual(), pd, ESC_MOVIL].join('|');
+    let c = CAPAS_GRAF.get(x + '|' + y);
+    if (!c || c.clave !== clave) {
+        const cv = c ? c.cv : document.createElement('canvas');
+        cv.width = Math.ceil((w + 2 * M) * pd); cv.height = Math.ceil((h + 2 * M) * pd);
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(pd, 0, 0, pd, (M - x) * pd, (M - y) * pd);
+        CTX_FUERA = ctx;
+        try { pinta(); } finally { CTX_FUERA = null; }
+        c = { clave, cv };
+        CAPAS_GRAF.set(x + '|' + y, c);
+        if (CAPAS_GRAF.size > 12) CAPAS_GRAF.delete(CAPAS_GRAF.keys().next().value);
+    }
+    drawingContext.drawImage(c.cv, x - M, y - M, w + 2 * M, h + 2 * M);
+}
 // o = { tit, ud, t1, dt, y0, y1, dy, series: [{tr, fn, c, lab, w, disc}], leyenda }
 function grafica(x, y, w, h, o, tNow, gr = {}) {
     const G = !!gr.grande, hueco = gr.hueco || 0;
     const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53), B = y + h - (G ? 34 : 26);
     const X = (t) => L + t / o.t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
     const fsL = G ? 16 : 14.5;
-    const anchoLeyenda = o.leyenda ? o.series.reduce((a, se) => a + anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30, 0) : 0;
-    papel(x, y, w, h, o.tit, G, anchoLeyenda + hueco + (G ? 48 : 36));
-    if (G) {   // ampliada: cuadrícula más fina, a medio paso
-        let fina = '';
-        for (let t = o.dt / 2; t <= o.t1 + 1e-9; t += o.dt) fina += `M${X(t)} ${Tp}V${B}`;
-        for (let v = o.y0 + o.dy / 2; v <= o.y1 + 1e-9; v += o.dy) fina += `M${L} ${Y(v)}H${Rr}`;
-        forma(fina, { s: THEME.paperGrid, sw: 1, op: 0.55 });
-    }
-    let rej = '';
-    for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) rej += `M${X(t)} ${Tp}V${B}`;
-    for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.abs(v) > 1e-9) rej += `M${L} ${Y(v)}H${Rr}`;
-    forma(rej, { s: THEME.paperGrid, sw: 1 });
-    if (o.y0 < -1e-9 || Math.abs(o.y0) < 1e-9) forma(`M${L} ${Y(0)}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
-    const dec = o.dt < 1 ? (o.dt < 0.5 ? 2 : 1) : 0, decY = o.dy < 1 ? (o.dy < 0.5 ? 2 : 1) : 0;
-    const fsE = G ? 15 : 13;
-    for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9) T(X(t), B + (G ? 21 : 17), i18n.num(+t.toFixed(2), Math.abs(t - Math.round(t)) < 1e-9 ? 0 : dec), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
-    const saltoY = (B - Tp) / Math.round((o.y1 - o.y0) / o.dy) < (G ? 26 : 22) ? 2 : 1;
-    for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.round(v / o.dy) % saltoY === 0) T(L - 7, Y(v) + (G ? 5 : 4), n1(+v.toFixed(3), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : decY), { fs: G ? 15 : 13, a: 'end', c: THEME.paperInk, sys: true });
-    T(Rr + 4, B + (G ? 21 : 17), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
-    T(L + 4, Tp - (G ? 9 : 5), o.ud, { fs: fsE, w: 600, c: THEME.paperInk, sys: true });
+    capaGrafica(x, y, w, h, o, G, hueco, () => {
+        const anchoLeyenda = o.leyenda ? o.series.reduce((a, se) => a + anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30, 0) : 0;
+        papel(x, y, w, h, o.tit, G, anchoLeyenda + hueco + (G ? 48 : 36));
+        if (G) {   // ampliada: cuadrícula más fina, a medio paso
+            let fina = '';
+            for (let t = o.dt / 2; t <= o.t1 + 1e-9; t += o.dt) fina += `M${X(t)} ${Tp}V${B}`;
+            for (let v = o.y0 + o.dy / 2; v <= o.y1 + 1e-9; v += o.dy) fina += `M${L} ${Y(v)}H${Rr}`;
+            forma(fina, { s: THEME.paperGrid, sw: 1, op: 0.55 });
+        }
+        let rej = '';
+        for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) rej += `M${X(t)} ${Tp}V${B}`;
+        for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.abs(v) > 1e-9) rej += `M${L} ${Y(v)}H${Rr}`;
+        forma(rej, { s: THEME.paperGrid, sw: 1 });
+        if (o.y0 < -1e-9 || Math.abs(o.y0) < 1e-9) forma(`M${L} ${Y(0)}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
+        const dec = o.dt < 1 ? (o.dt < 0.5 ? 2 : 1) : 0, decY = o.dy < 1 ? (o.dy < 0.5 ? 2 : 1) : 0;
+        const fsE = G ? 15 : 13;
+        for (let t = 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9) T(X(t), B + (G ? 21 : 17), i18n.num(+t.toFixed(2), Math.abs(t - Math.round(t)) < 1e-9 ? 0 : dec), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
+        const saltoY = (B - Tp) / Math.round((o.y1 - o.y0) / o.dy) < (G ? 26 : 22) ? 2 : 1;
+        for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) if (Math.round(v / o.dy) % saltoY === 0) T(L - 7, Y(v) + (G ? 5 : 4), n1(+v.toFixed(3), Math.abs(v - Math.round(v)) < 1e-9 ? 0 : decY), { fs: G ? 15 : 13, a: 'end', c: THEME.paperInk, sys: true });
+        T(Rr + 4, B + (G ? 21 : 17), 't (s)', { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
+        T(L + 4, Tp - (G ? 9 : 5), o.ud, { fs: fsE, w: 600, c: THEME.paperInk, sys: true });
+        if (o.leyenda) {
+            const yl = y + (G ? 24 : 18);
+            let lx = Rr - hueco;
+            o.series.slice().reverse().forEach(se => {
+                const ww = anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30; lx -= ww;
+                forma(`M${lx} ${yl}h18`, { s: se.c, sw: se.disc ? 2.4 : 4, dash: se.disc ? [5, 4] : null });
+                T(lx + 22, yl + fsL * 0.35, se.lab, { fs: fsL, w: 700, c: se.c, sys: true });
+            });
+        }
+    });
     recortar(R(L - 6, Tp - 8, Rr - L + 12, B - Tp + 16, 0), () => {
         o.series.forEach(se => {
             const tr = se.tr; if (!tr || !tr.valido) return;
@@ -600,15 +667,6 @@ function grafica(x, y, w, h, o, tNow, gr = {}) {
             if (!o.leyenda && !G) T(X(t1) + 9, Y(se.fn(e)) + 4, se.lab, { fs: 14, w: 700, c: se.c });
         });
     });
-    if (o.leyenda) {
-        const yl = y + (G ? 24 : 18);
-        let lx = Rr - hueco;
-        o.series.slice().reverse().forEach(se => {
-            const ww = anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 30; lx -= ww;
-            forma(`M${lx} ${yl}h18`, { s: se.c, sw: se.disc ? 2.4 : 4, dash: se.disc ? [5, 4] : null });
-            T(lx + 22, yl + fsL * 0.35, se.lab, { fs: fsL, w: 700, c: se.c, sys: true });
-        });
-    }
     // línea del instante (se arrastra): en el color de lo que se toca
     const xc = X(Math.min(tNow, o.t1));
     forma(`M${xc} ${Tp - 4}V${B}`, { s: THEME.cursor, sw: 2.6 });
@@ -825,7 +883,7 @@ function comprobarRetos() {
     if (Math.abs(p.ang) < 1e-9 && S.trays.soltada && S.trays.soltada.valido) RETOS_ESCENA.hecho('horizontal');
     if (!aire) {
         const nuevo = { g: m.g, h: p.h, v0: p.v0, ang: p.ang, xf: m.xf };
-        if (S.lanzamientos.some(l => l.g === nuevo.g && l.h === nuevo.h && l.v0 === nuevo.v0 && Math.abs(l.ang - nuevo.ang) >= 2 && Math.abs(l.xf - nuevo.xf) <= 0.3)) RETOS_ESCENA.hecho('gemelos');
+        if (p.v0 > 0 && m.xf > 0.5 && S.lanzamientos.some(l => l.g === nuevo.g && l.h === nuevo.h && l.v0 === nuevo.v0 && Math.abs(l.ang - nuevo.ang) >= 2 && Math.abs(l.xf - nuevo.xf) <= 0.3)) RETOS_ESCENA.hecho('gemelos');
         S.lanzamientos.push(nuevo);
         if (S.lanzamientos.length > 40) S.lanzamientos.shift();
     }
@@ -878,6 +936,12 @@ function comprobarCalculo() {
     const c = S.calc, x = leerNumero($('reto-input').value);
     if (x === null || x < 0 || (c.tipo === 'angulos' && x > 90) || (c.tipo !== 'tarda' && x <= 0)) {
         $('reto-feedback').textContent = i18n.t('Escribe un número positivo (puedes usar coma decimal).');
+        $('reto-feedback').className = 'reto-feedback mal';
+        $('reto-input').focus();
+        return;
+    }
+    if (x > 1000) {   // un valor enorme congelaría el cálculo de la trayectoria
+        $('reto-feedback').textContent = i18n.t('Escribe un valor razonable (como máximo 1000).');
         $('reto-feedback').className = 'reto-feedback mal';
         $('reto-input').focus();
         return;
@@ -951,6 +1015,7 @@ function actualizarEcuaciones() {
 function setup() {
     if (document.fonts) { document.fonts.load('600 16px Fredoka'); document.fonts.load('700 16px Fredoka'); }
     calcularEscena();
+    pixelDensity(1);   // fitCanvas la sube a la que se ve (arranque-comun.js)
     const cv = createCanvas(CV_W, CV_H);
     cv.parent('canvas-container');
     cv.elt.setAttribute('role', 'img');
@@ -963,6 +1028,8 @@ function setup() {
     cambiarModo('vertical', true);
     fitCanvas();
     aplicarUrl();
+    // Con la pestaña oculta no se dibuja; al volver, el tiempo no salta (avanzar() acota deltaTime)
+    document.addEventListener('visibilitychange', () => { if (document.hidden) noLoop(); else loop(); });
     if (window.ResizeObserver) new ResizeObserver(colocarSello).observe($('escena'));
     window.addEventListener('resize', colocarSello);
     setTimeout(colocarSello, 50);
@@ -976,7 +1043,7 @@ function draw() {
     if (!S.V) calcularVista();
     const E1 = LAY.esc, m = LAY.movil;
     card(E1.x, E1.y, E1.w, E1.h, m ? 22 : 24);
-    dibujarMundo();
+    if (m || !S.zoom) dibujarMundo();   // en escritorio la gráfica ampliada tapa todo el mundo
     if (m) card(LAY.mandos.x, LAY.mandos.y, LAY.mandos.w, LAY.mandos.h, 22);
     else forma(`M0 ${LAY.mandos.y}H${LAY.mandos.w}`, { s: THEME.cardEdge, sw: 1.5 });
     dibujarPanel();
@@ -989,9 +1056,10 @@ function marcar(sel, activo, attr = 'aria-checked') {
     document.querySelectorAll(sel).forEach(b => { const on = activo(b); b.classList.toggle('active', on); if (b.hasAttribute(attr)) b.setAttribute(attr, String(on)); });
 }
 function mostrarInstante() {
-    $('val-instante').textContent = (S.ocultar && S.estado === 'fin' ? '?' : fx(S.t, 2)) + ' s';
+    const vi = $('val-instante'), txt = (S.ocultar && S.estado === 'fin' ? '?' : fx(S.t, 2)) + ' s';
+    if (vi.textContent !== txt) vi.textContent = txt;
     const tf = tFinal(), sl = $('slider-instante');
-    if (document.activeElement !== sl) sl.value = tf > 0 ? Math.round(S.t / tf * 1000) : 0;
+    if (document.activeElement !== sl) { const v = String(tf > 0 ? Math.round(S.t / tf * 1000) : 0); if (sl.value !== v) sl.value = v; }
 }
 function actualizarInsignias() {
     const hV = +$('slider-h-vert').value, vV = +$('slider-v-vert').value;

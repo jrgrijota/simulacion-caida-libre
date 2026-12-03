@@ -403,6 +403,7 @@ window.I18N_GL = {
     "Seguir": "Seguir",
     "Otra vez": "Outra vez",
     "Escribe un número positivo (puedes usar coma decimal).": "Escribe un número positivo (podes usar coma decimal).",
+    "Escribe un valor razonable (como máximo 1000).": "Escribe un valor razoable (como máximo 1000).",
     "Pulsa «Otro problema» para uno con datos distintos.": "Preme «Outro problema» para un con datos distintos.",
     "Escribe tu respuesta y comprueba: aquí verás las ecuaciones de tu lanzamiento.": "Escribe a túa resposta e comproba: aquí verás as ecuacións do teu lanzamento.",
     "Sin movimiento no hay ecuaciones que mostrar.": "Sen movemento non hai ecuacións que mostrar.",
