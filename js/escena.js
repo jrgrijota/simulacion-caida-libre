@@ -600,7 +600,7 @@ function papel(x, y, w, h, titulo, grande, reserva) {
 const CAPAS_GRAF = new Map();
 function capaGrafica(x, y, w, h, o, G, hueco, pinta) {
     const pd = pixelDensity(), M = 8;
-    const clave = [w, h, G, hueco, o.tit, o.ud, o.t1, o.dt, o.y0, o.y1, o.dy, o.leyenda ? o.series.map(se => se.lab + se.c + (se.disc ? 'd' : '')).join(',') : '', temaActual(), pd, ESC_MOVIL].join('|');
+    const clave = [w, h, G, hueco, o.tit, o.ud, o.t1, o.dt, o.y0, o.y1, o.dy, o.leyenda ? o.series.map(se => se.lab + se.c + (se.disc ? 'd' : '')).join(',') : '', temaActual(), pd, ESC_MOVIL, typeof factorLetra === 'function' ? factorLetra().toFixed(2) : 1].join('|');
     let c = CAPAS_GRAF.get(x + '|' + y);
     if (!c || c.clave !== clave) {
         const cv = c ? c.cv : document.createElement('canvas');
@@ -618,7 +618,9 @@ function capaGrafica(x, y, w, h, o, G, hueco, pinta) {
 // o = { tit, ud, t1, dt, y0, y1, dy, series: [{tr, fn, c, lab, w, disc}], leyenda }
 function grafica(x, y, w, h, o, tNow, gr = {}) {
     const G = !!gr.grande, hueco = gr.hueco || 0;
-    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53), B = y + h - (G ? 34 : 26);
+    // Con la letra agrandada (escena encogida, ver LETRA_REAL) el papel deja más sitio arriba para título y unidades
+    const fl = typeof factorLetra === 'function' ? factorLetra() : 1;
+    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53) + Math.round((fl - 1) * 40), B = y + h - (G ? 34 : 26);
     const X = (t) => L + t / o.t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
     const fsL = G ? 16 : 14.5;
     capaGrafica(x, y, w, h, o, G, hueco, () => {

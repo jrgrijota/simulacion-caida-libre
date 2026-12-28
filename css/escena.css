@@ -58,9 +58,9 @@ body.modo-calcula #btn-lanzar { display: none; }
 
 /* ── Mandos del lanzamiento (franja inferior de la tarjeta de la escena) ── */
 .mandos-caida { gap: calc(var(--u) * 12); }
-.mandos-caida .fila-uno { display: flex; align-items: center; gap: calc(var(--u) * 22); min-height: calc(var(--u) * 40); }
+.mandos-caida .fila-uno { display: flex; align-items: center; gap: calc(var(--u) * 14); min-height: calc(var(--u) * 40); }
 .mandos-caida .fila-uno > .carril { height: calc(var(--u) * 40); padding: calc(var(--u) * 3); }
-.mandos-caida .fila-uno > .carril .carril-btn { height: calc(var(--u) * 32); padding: 0 calc(var(--u) * 16); font-size: calc(var(--u) * var(--l16)); }
+.mandos-caida .fila-uno > .carril .carril-btn { height: calc(var(--u) * 32); padding: 0 calc(var(--u) * 11); font-size: calc(var(--u) * var(--l16)); }
 .mandos-caida .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l16)); gap: calc(var(--u) * 10); }
 .mandos-caida .interruptores { display: flex; align-items: center; gap: calc(var(--u) * 12); }
 .mandos-caida .selector-obj2 { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); }
