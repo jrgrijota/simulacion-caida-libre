@@ -751,7 +751,7 @@ function dibujarGraficas() {
     if (S.modo === 'calcula' && S.calc.x === null) {   // sin respuesta no hay lanzamiento que dibujar
         [g.g1, g.g2].forEach((o, i) => {
             const yy = y0 + i * (gh + 12);
-            papel(px, yy, gw, gh, o.tit);
+            papel(px, yy, gw, gh, o.tit, false, 40);
             T(px + gw / 2, yy + gh / 2 + 14, i18n.t('Aparecerá al comprobar tu respuesta.'), { fs: 15.5, a: 'middle', c: THEME.paperInk, sys: true });
         });
         return;
