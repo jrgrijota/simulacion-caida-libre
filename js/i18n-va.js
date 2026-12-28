@@ -1,6 +1,9 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
   "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Caiguda Lliure i Tir Parabòlic — Simulació Interactiva",
   "Caída Libre y Tiro Parabólico": "Caiguda Lliure i Tir Parabòlic",
   "Caída libre · Tiro vertical · Tiro parabólico": "Caiguda lliure · Tir vertical · Tir parabòlic",
@@ -65,7 +68,7 @@ window.I18N_VA = {
   "Ha tardado {t} s, y tú habías dicho {x} s.": "Ha trigat {t} s, i tu havies dit {x} s.",
   "Lanzas una bola en horizontal desde {h} m de altura. La diana está en el suelo, a {D} m. ¿Con qué velocidad tienes que lanzarla?": "Llances una bola en horitzontal des de {h} m d’altura. La diana és a terra, a {D} m. Amb quina velocitat l’has de llançar?",
   "Velocidad inicial (horizontal)": "Velocitat inicial (horitzontal)",
-  "Pista: el tiempo de caída solo depende de la altura (h = ½·g·t²). En horizontal, x = v₀·t.": "Pista: el temps de caiguda només depèn de l’altura (h = ½·g·t²). En horitzontal, x = v₀·t.",
+  "Pista: el tiempo de caída solo depende de la altura (h = ½·g·t²). En horizontal, x = v₀·t.": "Pista: el temps de caiguda només depén de l’altura (h = ½·g·t²). En horitzontal, x = v₀·t.",
   "¡Diana! Ha caído a {x} m.": "Diana! Ha caigut a {x} m.",
   "Ha caído a {x} m: te has pasado {d} m.": "Ha caigut a {x} m: t’has passat {d} m.",
   "Ha caído a {x} m: te has quedado {d} m corto.": "Ha caigut a {x} m: t’has quedat {d} m curt.",
@@ -332,7 +335,7 @@ window.I18N_VA = {
   "Los dos caen a la par: sin aire, la masa no influye. Mira las estelas: siempre a la misma altura.": "Els dos cauen a la una: sense aire, la massa no influïx. Mira les estelles: sempre a la mateixa altura.",
   "El aire frena más a {a}: se va quedando atrás. En un objeto ligero y grande, el rozamiento con el aire es grande comparado con su peso.": "L’aire frena més {a}: es va quedant enrere. En un objecte lleuger i gran, el fregament amb l’aire és gran comparat amb el seu pes.",
   "Ha llegado al suelo. Calcula el tiempo de vuelo y lo demás, y quita «Ocultar resultados» en ⚙ para comprobarlo.": "Ha arribat a terra. Calcula el temps de vol i la resta, i treu «Amagar els resultats» a ⚙ per comprovar-ho.",
-  "La lanzada y la soltada llegan a la vez: el movimiento vertical no depende del horizontal. Las líneas punteadas unen puntos a la misma altura.": "La llançada i la deixada anar arriben alhora: el moviment vertical no depèn de l’horitzontal. Les línies de punts uneixen punts a la mateixa altura.",
+  "La lanzada y la soltada llegan a la vez: el movimiento vertical no depende del horizontal. Las líneas punteadas unen puntos a la misma altura.": "La llançada i la deixada anar arriben alhora: el moviment vertical no depén de l’horitzontal. Les línies de punts uneixen punts a la mateixa altura.",
   "Con aire llega a {x} m en {t} s; sin aire habría llegado a {xv} m. El aire la frena en horizontal y en vertical.": "Amb aire arriba a {x} m en {t} s; sense aire hauria arribat a {xv} m. L’aire la frena en horitzontal i en vertical.",
   "Con aire tarda {t} s y llega a {v} m/s; sin aire tardaría {tv} s y llegaría a {vv} m/s.": "Amb aire triga {t} s i arriba a {v} m/s; sense aire trigaria {tv} s i arribaria a {vv} m/s.",
   "En horizontal avanza lo mismo cada {e} s (MRU); en vertical, cada vez más (MRUA). Las dos cosas a la vez dibujan una parábola.": "En horitzontal avança el mateix cada {e} s (MRU); en vertical, cada cop més (MRUA). Les dues coses alhora dibuixen una paràbola.",
@@ -343,10 +346,10 @@ window.I18N_VA = {
   "Con aire, la trayectoria ya no es una parábola: el aire la frena en horizontal y en vertical. La línea discontinua es el mismo tiro sin aire.": "Amb aire, la trajectòria ja no és una paràbola: l’aire la frena en horitzontal i en vertical. La línia discontínua és el mateix tir sense aire.",
   "El aire y la gravedad la frenan a la vez: mientras sube, la aceleración (hacia abajo) es mayor que g.": "L’aire i la gravetat la frenen alhora: mentre puja, l’acceleració (cap avall) és més gran que g.",
   "El aire la frena: cuanto más deprisa va, más la frena. La aceleración ya no es g; se acerca a cero y la velocidad, a un límite.": "L’aire la frena: com més de pressa va, més la frena. L’acceleració ja no és g; s’acosta a zero i la velocitat, a un límit.",
-  "La lanzada y la soltada bajan a la par: en cada instante están a la misma altura (líneas punteadas). El movimiento vertical no depende del horizontal.": "La llançada i la deixada anar baixen a la una: a cada instant són a la mateixa altura (línies de punts). El moviment vertical no depèn de l’horitzontal.",
+  "La lanzada y la soltada bajan a la par: en cada instante están a la misma altura (líneas punteadas). El movimiento vertical no depende del horizontal.": "La llançada i la deixada anar baixen a la una: a cada instant són a la mateixa altura (línies de punts). El moviment vertical no depén de l’horitzontal.",
   "En horizontal avanza lo mismo cada {e} s (MRU); en vertical sube cada vez más despacio (MRUA).": "En horitzontal avança el mateix cada {e} s (MRU); en vertical puja cada cop més a poc a poc (MRUA).",
   "Ya ha pasado el punto más alto. En horizontal sigue a {vx} m/s; en vertical baja cada vez más deprisa.": "Ja ha passat el punt més alt. En horitzontal continua a {vx} m/s; en vertical baixa cada cop més de pressa.",
-  "Sale en horizontal: avanza a {vx} m/s sin cambiar (MRU) y, a la vez, cae como si la soltaras (MRUA).": "Surt en horitzontal: avança a {vx} m/s sense canviar (MRU) i, alhora, cau com si la deixessis anar (MRUA).",
+  "Sale en horizontal: avanza a {vx} m/s sin cambiar (MRU) y, a la vez, cae como si la soltaras (MRUA).": "Surt en horitzontal: avança a {vx} m/s sense canviar (MRU) i, alhora, cau com si la deixares anar (MRUA).",
   "En horizontal avanza a {vx} m/s sin cambiar (MRU); en vertical baja cada vez más deprisa (MRUA).": "En horitzontal avança a {vx} m/s sense canviar (MRU); en vertical baixa cada cop més de pressa (MRUA).",
   "Sube cada vez más despacio: su rapidez disminuye {g} m/s en cada segundo. La aceleración es g hacia abajo también mientras sube.": "Puja cada cop més a poc a poc: la rapidesa disminuïx {g} m/s cada segon. L’acceleració és g cap avall també mentre puja.",
   "Cae cada vez más deprisa: su rapidez aumenta {g} m/s en cada segundo. Mira la estela: los puntos se separan cada vez más.": "Cau cada cop més de pressa: la rapidesa augmenta {g} m/s cada segon. Mira l’estela: els punts se separen cada cop més.",

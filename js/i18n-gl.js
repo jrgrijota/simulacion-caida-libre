@@ -1,5 +1,8 @@
 // Traducciones al gallego (se usan con ?lang=gl). Ver js/i18n.js.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
     // Título de la página
     "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Caída libre e tiro parabólico — Simulación interactiva",
 
@@ -373,16 +376,16 @@ window.I18N_GL = {
     "El aire frena más a {a}: se va quedando atrás. En un objeto ligero y grande, el rozamiento con el aire es grande comparado con su peso.": "O aire frea máis a {a}: vaise quedando atrás. Nun obxecto lixeiro e grande, o rozamento co aire é grande comparado co seu peso.",
     "Ha llegado al suelo. Calcula el tiempo de vuelo y lo demás, y quita «Ocultar resultados» en ⚙ para comprobarlo.": "Chegou ao chan. Calcula o tempo de voo e o demais, e quita «Ocultar resultados» en ⚙ para comprobalo.",
     "La lanzada y la soltada llegan a la vez: el movimiento vertical no depende del horizontal. Las líneas punteadas unen puntos a la misma altura.": "A lanzada e a soltada chegan á vez: o movemento vertical non depende do horizontal. As liñas de puntos unen puntos á mesma altura.",
-    "Con aire llega a {x} m en {t} s; sin aire habría llegado a {xv} m. El aire la frena en horizontal y en vertical.": "Con aire chega a {x} m en {t} s; sen aire chegaría a {xv} m. O aire frénaa en horizontal e en vertical.",
+    "Con aire llega a {x} m en {t} s; sin aire habría llegado a {xv} m. El aire la frena en horizontal y en vertical.": "Con aire chega a {x} m en {t} s; sen aire chegaría a {xv} m. O aire fréaa en horizontal e en vertical.",
     "Con aire tarda {t} s y llega a {v} m/s; sin aire tardaría {tv} s y llegaría a {vv} m/s.": "Con aire tarda {t} s e chega a {v} m/s; sen aire tardaría {tv} s e chegaría a {vv} m/s.",
     "En horizontal avanza lo mismo cada {e} s (MRU); en vertical, cada vez más (MRUA). Las dos cosas a la vez dibujan una parábola.": "En horizontal avanza o mesmo cada {e} s (MRU); en vertical, cada vez máis (MRUA). As dúas cousas á vez debuxan unha parábola.",
     "Ha llegado al suelo en {t} s, con una rapidez de {v} m/s. La pendiente de la gráfica v–t es siempre la misma: −{g} m/s².": "Chegou ao chan en {t} s, cunha rapidez de {v} m/s. A pendente da gráfica v–t é sempre a mesma: −{g} m/s².",
     "La velocidad no es cero: vale vₓ = {vx} m/s, en horizontal. Solo vᵧ = 0. La aceleración sigue siendo g hacia abajo.": "A velocidade non é cero: vale vₓ = {vx} m/s, en horizontal. Só vᵧ = 0. A aceleración segue sendo g cara abaixo.",
     "Arriba, v = 0 solo un instante. Ahí el aire no la frena (va parada) y la aceleración es justo g hacia abajo.": "Arriba, v = 0 só un instante. Aí o aire non a frea (está parada) e a aceleración é xusto g cara abaixo.",
     "Arriba, v = 0 solo durante un instante, pero a = g: la aceleración sigue siendo {g} m/s² hacia abajo, y por eso vuelve a bajar.": "Arriba, v = 0 só durante un instante, pero a = g: a aceleración segue sendo {g} m/s² cara abaixo, e por iso volve baixar.",
-    "Con aire, la trayectoria ya no es una parábola: el aire la frena en horizontal y en vertical. La línea discontinua es el mismo tiro sin aire.": "Con aire, a traxectoria xa non é unha parábola: o aire frénaa en horizontal e en vertical. A liña descontinua é o mesmo tiro sen aire.",
+    "Con aire, la trayectoria ya no es una parábola: el aire la frena en horizontal y en vertical. La línea discontinua es el mismo tiro sin aire.": "Con aire, a traxectoria xa non é unha parábola: o aire fréaa en horizontal e en vertical. A liña descontinua é o mesmo tiro sen aire.",
     "El aire y la gravedad la frenan a la vez: mientras sube, la aceleración (hacia abajo) es mayor que g.": "O aire e a gravidade fréana á vez: mentres sobe, a aceleración (cara abaixo) é maior que g.",
-    "El aire la frena: cuanto más deprisa va, más la frena. La aceleración ya no es g; se acerca a cero y la velocidad, a un límite.": "O aire frénaa: canto máis axiña vai, máis a frea. A aceleración xa non é g; achégase a cero e a velocidade, a un límite.",
+    "El aire la frena: cuanto más deprisa va, más la frena. La aceleración ya no es g; se acerca a cero y la velocidad, a un límite.": "O aire fréaa: canto máis axiña vai, máis a frea. A aceleración xa non é g; achégase a cero e a velocidade, a un límite.",
     "La lanzada y la soltada bajan a la par: en cada instante están a la misma altura (líneas punteadas). El movimiento vertical no depende del horizontal.": "A lanzada e a soltada baixan á par: en cada instante están á mesma altura (liñas de puntos). O movemento vertical non depende do horizontal.",
     "En horizontal avanza lo mismo cada {e} s (MRU); en vertical sube cada vez más despacio (MRUA).": "En horizontal avanza o mesmo cada {e} s (MRU); en vertical sobe cada vez máis amodo (MRUA).",
     "Ya ha pasado el punto más alto. En horizontal sigue a {vx} m/s; en vertical baja cada vez más deprisa.": "Xa pasou o punto máis alto. En horizontal segue a {vx} m/s; en vertical baixa cada vez máis axiña.",

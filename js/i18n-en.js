@@ -1,5 +1,8 @@
 // Traducciones al inglés (se usan con ?lang=en). Ver js/i18n.js.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
     // Título de la página
     "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Free Fall and Projectile Motion — Interactive Simulation",
 

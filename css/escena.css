@@ -29,7 +29,7 @@ body .barra-sus { min-height: 54px; gap: 10px 12px; flex-wrap: wrap; }
 .ico-obj { display: inline-block; flex: none; width: 26px; height: 26px; background: center / contain no-repeat; }
 body .barra-sus .sus-info { margin: 0 0 0 4px; font-size: .95rem; line-height: 1.25; min-width: 150px; }
 body .barra-sus .sus-info strong { font-weight: 600; font-size: 1.02rem; color: var(--title); }
-body .barra-sus .sus-info em { font-size: .88rem; color: var(--muted); }
+body .barra-sus .sus-info em { font-size: .94rem; color: var(--muted); }
 .acciones-sim { display: flex; gap: 12px; margin-left: auto; }
 .acciones-sim .boton-suelto { min-width: 130px; }
 .acciones-sim .ico-l { display: inline-block; min-width: 1em; text-align: center; font-size: .9em; }
@@ -58,9 +58,9 @@ body.modo-calcula #btn-lanzar { display: none; }
 
 /* ── Mandos del lanzamiento (franja inferior de la tarjeta de la escena) ── */
 .mandos-caida { gap: calc(var(--u) * 12); }
-.mandos-caida .fila-uno { display: flex; align-items: center; gap: calc(var(--u) * 22); min-height: calc(var(--u) * 40); }
+.mandos-caida .fila-uno { display: flex; align-items: center; gap: calc(var(--u) * 14); min-height: calc(var(--u) * 40); }
 .mandos-caida .fila-uno > .carril { height: calc(var(--u) * 40); padding: calc(var(--u) * 3); }
-.mandos-caida .fila-uno > .carril .carril-btn { height: calc(var(--u) * 32); padding: 0 calc(var(--u) * 16); font-size: calc(var(--u) * var(--l16)); }
+.mandos-caida .fila-uno > .carril .carril-btn { height: calc(var(--u) * 32); padding: 0 calc(var(--u) * 11); font-size: calc(var(--u) * var(--l16)); }
 .mandos-caida .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l16)); gap: calc(var(--u) * 10); }
 .mandos-caida .interruptores { display: flex; align-items: center; gap: calc(var(--u) * 12); }
 .mandos-caida .selector-obj2 { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); }

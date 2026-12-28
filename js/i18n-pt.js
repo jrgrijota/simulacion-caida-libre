@@ -1,6 +1,9 @@
 // Tradução da interface para o português do Brasil (usa-se com ?lang=pt). Veja js/i18n.js.
 // Para acrescentar textos, edite este arquivo diretamente: a chave é o texto em espanhol.
 window.I18N_PT = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicação",
   "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Queda Livre e Lançamento Oblíquo — Simulação Interativa",
   "Caída Libre y Tiro Parabólico": "Queda Livre e Lançamento Oblíquo",
   "Caída libre · Tiro vertical · Tiro parabólico": "Queda livre · Lançamento vertical · Lançamento oblíquo",

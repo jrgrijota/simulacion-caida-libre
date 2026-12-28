@@ -600,7 +600,7 @@ function papel(x, y, w, h, titulo, grande, reserva) {
 const CAPAS_GRAF = new Map();
 function capaGrafica(x, y, w, h, o, G, hueco, pinta) {
     const pd = pixelDensity(), M = 8;
-    const clave = [w, h, G, hueco, o.tit, o.ud, o.t1, o.dt, o.y0, o.y1, o.dy, o.leyenda ? o.series.map(se => se.lab + se.c + (se.disc ? 'd' : '')).join(',') : '', temaActual(), pd, ESC_MOVIL].join('|');
+    const clave = [w, h, G, hueco, o.tit, o.ud, o.t1, o.dt, o.y0, o.y1, o.dy, o.leyenda ? o.series.map(se => se.lab + se.c + (se.disc ? 'd' : '')).join(',') : '', temaActual(), pd, ESC_MOVIL, typeof factorLetra === 'function' ? factorLetra().toFixed(2) : 1].join('|');
     let c = CAPAS_GRAF.get(x + '|' + y);
     if (!c || c.clave !== clave) {
         const cv = c ? c.cv : document.createElement('canvas');
@@ -618,7 +618,9 @@ function capaGrafica(x, y, w, h, o, G, hueco, pinta) {
 // o = { tit, ud, t1, dt, y0, y1, dy, series: [{tr, fn, c, lab, w, disc}], leyenda }
 function grafica(x, y, w, h, o, tNow, gr = {}) {
     const G = !!gr.grande, hueco = gr.hueco || 0;
-    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53), B = y + h - (G ? 34 : 26);
+    // Con la letra agrandada (escena encogida, ver LETRA_REAL) el papel deja más sitio arriba para título y unidades
+    const fl = typeof factorLetra === 'function' ? factorLetra() : 1;
+    const L = x + (G ? 64 : 50), Rr = x + w - (G ? 24 : 16), Tp = y + (G ? 60 : 53) + Math.round((fl - 1) * 40), B = y + h - (G ? 34 : 26);
     const X = (t) => L + t / o.t1 * (Rr - L), Y = (v) => B - (v - o.y0) / (o.y1 - o.y0) * (B - Tp);
     const fsL = G ? 16 : 14.5;
     capaGrafica(x, y, w, h, o, G, hueco, () => {
@@ -749,7 +751,7 @@ function dibujarGraficas() {
     if (S.modo === 'calcula' && S.calc.x === null) {   // sin respuesta no hay lanzamiento que dibujar
         [g.g1, g.g2].forEach((o, i) => {
             const yy = y0 + i * (gh + 12);
-            papel(px, yy, gw, gh, o.tit);
+            papel(px, yy, gw, gh, o.tit, false, 40);
             T(px + gw / 2, yy + gh / 2 + 14, i18n.t('Aparecerá al comprobar tu respuesta.'), { fs: 15.5, a: 'middle', c: THEME.paperInk, sys: true });
         });
         return;
@@ -1348,3 +1350,12 @@ function colocarSello() {
         ['left', 'top', 'right', 'bottom', 'transform'].forEach(k => { a.style[k] = ''; });
     }
 }
+
+// ── Móvil girado (escena-comun v1.6) ─────────────────────────────
+// Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
+window.LETRA_APAISADO = true;
+window.VISTAS_APAISADO = [
+    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 680 },
+    { nombre: 'Explicación', x: 888, y: 0, w: 442, get h() { return LAY ? LAY.panel.h + 8 : 314; } },
+    { nombre: 'Gráficas', x: 888, get y() { return LAY ? LAY.graf.y - 8 : 314; }, w: 442, get h() { return LAY ? 680 - LAY.graf.y + 8 : 366; } },
+];
