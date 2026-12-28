@@ -1,6 +1,9 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
   "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Caiguda Lliure i Tir Parabòlic — Simulació Interactiva",
   "Caída Libre y Tiro Parabólico": "Caiguda Lliure i Tir Parabòlic",
   "Caída libre · Tiro vertical · Tiro parabólico": "Caiguda lliure · Tir vertical · Tir parabòlic",

@@ -1,5 +1,8 @@
 // Traducciones al euskera (se usan con ?lang=eu). Ver js/i18n.js.
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
     // Título de la página
     "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Erorketa askea eta jaurtiketa parabolikoa — Simulazio interaktiboa",
 

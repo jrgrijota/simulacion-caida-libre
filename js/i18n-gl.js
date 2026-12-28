@@ -1,5 +1,8 @@
 // Traducciones al gallego (se usan con ?lang=gl). Ver js/i18n.js.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
     // Título de la página
     "Caída Libre y Tiro Parabólico — Simulación Interactiva": "Caída libre e tiro parabólico — Simulación interactiva",
 
